@@ -37,7 +37,7 @@ export default function App() {
   }
 
   return (
-    <div style={{ maxWidth: 720, margin: '32px auto', padding: '0 16px' }}>
+    <div>
       <Card title="Ant Design Tree">
         <Space direction="vertical" size="middle" style={{ width: '100%' }}>
           <Space wrap>
