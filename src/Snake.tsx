@@ -1,4 +1,4 @@
-import { useEffect, useReducer } from 'react'
+import { useEffect, useLayoutEffect, useReducer, useRef } from 'react'
 import { Button, Card, Space, Tag, Typography } from 'antd'
 
 const { Title, Paragraph } = Typography
@@ -13,6 +13,8 @@ type Status = 'ready' | 'running' | 'paused' | 'over'
 
 type State = {
   snake: Point[]
+  // positions before the last tick, used to animate between cells
+  prev: Point[]
   dir: Dir
   queue: Dir[]
   food: Point
@@ -64,7 +66,7 @@ const initial = (rand: number): State => {
     { x: mid - 1, y: mid },
     { x: mid - 2, y: mid },
   ]
-  return { snake, dir: 'right', queue: [], food: placeFood(snake, rand), score: 0, status: 'ready' }
+  return { snake, prev: snake, dir: 'right', queue: [], food: placeFood(snake, rand), score: 0, status: 'ready' }
 }
 
 const reducer = (state: State, action: Action): State => {
@@ -96,13 +98,14 @@ const reducer = (state: State, action: Action): State => {
       const body = eats ? state.snake : state.snake.slice(0, -1)
       const hitWall = next.x < 0 || next.y < 0 || next.x >= SIZE || next.y >= SIZE
       const hitSelf = body.some((p) => p.x === next.x && p.y === next.y)
-      if (hitWall || hitSelf) return { ...state, dir, queue, status: 'over' }
+      if (hitWall || hitSelf) return { ...state, prev: state.snake, dir, queue, status: 'over' }
       const snake = [next, ...body]
-      if (!eats) return { ...state, snake, dir, queue }
+      if (!eats) return { ...state, snake, prev: state.snake, dir, queue }
       const food = placeFood(snake, action.rand)
       return {
         ...state,
         snake,
+        prev: state.snake,
         dir,
         queue,
         food,
@@ -115,13 +118,69 @@ const reducer = (state: State, action: Action): State => {
 
 export default function Snake() {
   const [state, dispatch] = useReducer(reducer, undefined, () => initial(Math.random()))
-  const { snake, food, score, status } = state
+  const { snake, score, status } = state
 
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const stateRef = useRef(state)
+  const tickAt = useRef(0)
+
+  // remember when the board last changed so the drawing can glide from prev to snake
+  useLayoutEffect(() => {
+    stateRef.current = state
+    tickAt.current = performance.now()
+  }, [state])
+
+  // game ticks, driven by animation frames so they line up with the screen
   useEffect(() => {
     if (status !== 'running') return
-    const id = window.setInterval(() => dispatch({ type: 'tick', rand: Math.random() }), TICK_MS)
-    return () => window.clearInterval(id)
+    let raf = 0
+    let last = performance.now()
+    const loop = (now: number) => {
+      if (now - last >= TICK_MS) {
+        // skip ahead if the tab was in the background instead of replaying many ticks
+        last = now - last > TICK_MS * 3 ? now : last + TICK_MS
+        dispatch({ type: 'tick', rand: Math.random() })
+      }
+      raf = requestAnimationFrame(loop)
+    }
+    raf = requestAnimationFrame(loop)
+    return () => cancelAnimationFrame(raf)
   }, [status])
+
+  // drawing, every frame at the display refresh rate
+  useEffect(() => {
+    const canvas = canvasRef.current
+    const ctx = canvas?.getContext('2d')
+    if (!canvas || !ctx) return
+    const dpr = window.devicePixelRatio || 1
+    canvas.width = SIZE * CELL * dpr
+    canvas.height = SIZE * CELL * dpr
+    ctx.scale(dpr, dpr)
+    let raf = 0
+    const draw = (now: number) => {
+      const s = stateRef.current
+      const t = s.status === 'running' ? Math.min((now - tickAt.current) / TICK_MS, 1) : 1
+      ctx.fillStyle = '#fafafa'
+      ctx.fillRect(0, 0, SIZE * CELL, SIZE * CELL)
+      ctx.fillStyle = '#f5222d'
+      ctx.beginPath()
+      ctx.arc((s.food.x + 0.5) * CELL, (s.food.y + 0.5) * CELL, CELL / 2 - 1, 0, Math.PI * 2)
+      ctx.fill()
+      for (let i = s.snake.length - 1; i >= 0; i--) {
+        const to = s.snake[i]
+        const from = s.prev[i] ?? to
+        const x = (from.x + (to.x - from.x) * t) * CELL
+        const y = (from.y + (to.y - from.y) * t) * CELL
+        ctx.fillStyle = i === 0 ? '#237804' : '#52c41a'
+        ctx.beginPath()
+        ctx.roundRect(x, y, CELL, CELL, 3)
+        ctx.fill()
+      }
+      raf = requestAnimationFrame(draw)
+    }
+    raf = requestAnimationFrame(draw)
+    return () => cancelAnimationFrame(raf)
+  }, [])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -149,10 +208,6 @@ export default function Snake() {
           ? `Game over! Final score: ${score}.`
           : 'Eat the food, avoid the walls and your tail. Space pauses.'
 
-  const cells = new Map<string, string>()
-  snake.forEach((p, i) => cells.set(`${p.x},${p.y}`, i === 0 ? '#237804' : '#52c41a'))
-  cells.set(`${food.x},${food.y}`, '#f5222d')
-
   return (
     <Card>
       <Title level={3} style={{ marginTop: 0 }}>
@@ -163,29 +218,18 @@ export default function Snake() {
         <Tag>Length: {snake.length}</Tag>
       </Space>
       <Paragraph>{message}</Paragraph>
-      <div
+      <canvas
+        ref={canvasRef}
         role="img"
         aria-label={`Snake board, score ${score}`}
         style={{
-          display: 'grid',
-          gridTemplateColumns: `repeat(${SIZE}, ${CELL}px)`,
-          gridAutoRows: CELL,
+          display: 'block',
           width: SIZE * CELL,
+          height: SIZE * CELL,
           border: '2px solid #d9d9d9',
-          background: '#fafafa',
           marginBottom: 16,
         }}
-      >
-        {Array.from({ length: SIZE * SIZE }, (_, i) => {
-          const color = cells.get(`${i % SIZE},${Math.floor(i / SIZE)}`)
-          return (
-            <div
-              key={i}
-              style={{ background: color, borderRadius: color === '#f5222d' ? '50%' : 3 }}
-            />
-          )
-        })}
-      </div>
+      />
       <Space wrap>
         <Button
           type="primary"
