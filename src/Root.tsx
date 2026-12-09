@@ -4,13 +4,17 @@ import App from './App'
 import About from './About'
 import Gallery from './Gallery'
 import Cats from './Cats'
+import Credits from './Credits'
+import TicTacToe from './TicTacToe'
 
-type Page = 'tree' | 'about' | 'gallery' | 'cats'
+type Page = 'tree' | 'about' | 'gallery' | 'cats' | 'credits' | 'tictactoe'
 
 const fromHash = (): Page => {
   if (window.location.hash === '#/about') return 'about'
   if (window.location.hash === '#/gallery') return 'gallery'
   if (window.location.hash === '#/cats') return 'cats'
+  if (window.location.hash === '#/credits') return 'credits'
+  if (window.location.hash === '#/tictactoe') return 'tictactoe'
   return 'tree'
 }
 
@@ -36,12 +40,18 @@ export default function Root() {
           { label: 'About', value: 'about' },
           { label: 'Gallery', value: 'gallery' },
           { label: 'Cats', value: 'cats' },
+          { label: 'Credits', value: 'credits' },
+          { label: 'X and O', value: 'tictactoe' },
         ]}
       />
       {page === 'about' ? <About /> : page === 'gallery' ? (
         <Gallery />
       ) : page === 'cats' ? (
         <Cats />
+      ) : page === 'credits' ? (
+        <Credits />
+      ) : page === 'tictactoe' ? (
+        <TicTacToe />
       ) : (
         <App />
       )}
