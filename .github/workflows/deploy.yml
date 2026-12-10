@@ -1,8 +1,14 @@
 name: Deploy to GitHub Pages
 
+# One Pages site holds all three environments:
+#   main    (prod)    -> /antd-tree-test/
+#   staging           -> /antd-tree-test/staging/
+#   dev               -> /antd-tree-test/dev/
+# A push to any of them rebuilds all three, since a Pages deploy replaces the whole site.
+
 on:
   push:
-    branches: [main]
+    branches: [main, staging, dev]
   workflow_dispatch:
 
 permissions:
@@ -17,8 +23,13 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        branch: [main, staging, dev]
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.branch }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -26,9 +37,9 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-artifact@v4
         with:
+          name: site-${{ matrix.branch }}
           path: dist
 
   deploy:
@@ -38,5 +49,21 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-main
+          path: site
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-staging
+          path: site/staging
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-dev
+          path: site/dev
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
       - id: deployment
         uses: actions/deploy-pages@v4
