@@ -160,21 +160,139 @@ export default function Snake() {
     const draw = (now: number) => {
       const s = stateRef.current
       const t = s.status === 'running' ? Math.min((now - tickAt.current) / TICK_MS, 1) : 1
-      ctx.fillStyle = '#fafafa'
-      ctx.fillRect(0, 0, SIZE * CELL, SIZE * CELL)
-      ctx.fillStyle = '#f5222d'
-      ctx.beginPath()
-      ctx.arc((s.food.x + 0.5) * CELL, (s.food.y + 0.5) * CELL, CELL / 2 - 1, 0, Math.PI * 2)
-      ctx.fill()
-      for (let i = s.snake.length - 1; i >= 0; i--) {
-        const to = s.snake[i]
-        const from = s.prev[i] ?? to
-        const x = (from.x + (to.x - from.x) * t) * CELL
-        const y = (from.y + (to.y - from.y) * t) * CELL
-        ctx.fillStyle = i === 0 ? '#237804' : '#52c41a'
+      const W = SIZE * CELL
+
+      // checkerboard grass
+      for (let y = 0; y < SIZE; y++) {
+        for (let x = 0; x < SIZE; x++) {
+          ctx.fillStyle = (x + y) % 2 === 0 ? '#aad751' : '#a2d149'
+          ctx.fillRect(x * CELL, y * CELL, CELL, CELL)
+        }
+      }
+
+      // apple with a soft pulse, shine, stem and leaf
+      if (s.food.x >= 0) {
+        const fx = (s.food.x + 0.5) * CELL
+        const fy = (s.food.y + 0.5) * CELL
+        const r = CELL * 0.4 * (1 + Math.sin(now / 200) * 0.06)
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.15)'
         ctx.beginPath()
-        ctx.roundRect(x, y, CELL, CELL, 3)
+        ctx.ellipse(fx, fy + r * 0.85, r * 0.8, r * 0.3, 0, 0, Math.PI * 2)
         ctx.fill()
+        const apple = ctx.createRadialGradient(fx - r * 0.3, fy - r * 0.3, r * 0.1, fx, fy, r)
+        apple.addColorStop(0, '#ff7875')
+        apple.addColorStop(1, '#cf1322')
+        ctx.fillStyle = apple
+        ctx.beginPath()
+        ctx.arc(fx, fy, r, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.strokeStyle = '#5c3b1e'
+        ctx.lineWidth = 1.5
+        ctx.beginPath()
+        ctx.moveTo(fx, fy - r * 0.7)
+        ctx.lineTo(fx + 1, fy - r * 1.25)
+        ctx.stroke()
+        ctx.fillStyle = '#389e0d'
+        ctx.beginPath()
+        ctx.ellipse(fx + r * 0.45, fy - r * 1.05, r * 0.35, r * 0.17, -0.5, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.6)'
+        ctx.beginPath()
+        ctx.arc(fx - r * 0.35, fy - r * 0.35, r * 0.18, 0, Math.PI * 2)
+        ctx.fill()
+      }
+
+      // snake: interpolated centres, drawn as a smooth tapering tube
+      const pts = s.snake.map((to, i) => {
+        const from = s.prev[i] ?? to
+        return {
+          x: (from.x + (to.x - from.x) * t + 0.5) * CELL,
+          y: (from.y + (to.y - from.y) * t + 0.5) * CELL,
+        }
+      })
+      const n = pts.length
+      const width = (i: number) => CELL * (0.82 - 0.3 * (n > 1 ? i / (n - 1) : 0))
+      const color = (i: number) => {
+        const k = n > 1 ? i / (n - 1) : 0
+        return `hsl(${215 - k * 10}, 75%, ${48 + k * 14}%)`
+      }
+      ctx.lineCap = 'round'
+      ctx.lineJoin = 'round'
+      // drop shadow under the whole body
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.18)'
+      for (let i = n - 1; i > 0; i--) {
+        ctx.lineWidth = width(i)
+        ctx.beginPath()
+        ctx.moveTo(pts[i].x + 2, pts[i].y + 3)
+        ctx.lineTo(pts[i - 1].x + 2, pts[i - 1].y + 3)
+        ctx.stroke()
+      }
+      for (let i = n - 1; i >= 0; i--) {
+        ctx.fillStyle = color(i)
+        ctx.beginPath()
+        ctx.arc(pts[i].x, pts[i].y, width(i) / 2, 0, Math.PI * 2)
+        ctx.fill()
+        if (i > 0) {
+          ctx.strokeStyle = color(i)
+          ctx.lineWidth = width(i)
+          ctx.beginPath()
+          ctx.moveTo(pts[i].x, pts[i].y)
+          ctx.lineTo(pts[i - 1].x, pts[i - 1].y)
+          ctx.stroke()
+        }
+      }
+
+      // head with eyes looking where it is going
+      const head = pts[0]
+      const d = STEP[s.dir]
+      const hr = width(0) / 2 + 1
+      ctx.fillStyle = color(0)
+      ctx.beginPath()
+      ctx.arc(head.x, head.y, hr, 0, Math.PI * 2)
+      ctx.fill()
+      const over = s.status === 'over'
+      for (const side of [-1, 1]) {
+        const ex = head.x + d.x * hr * 0.3 + -d.y * side * hr * 0.45
+        const ey = head.y + d.y * hr * 0.3 + d.x * side * hr * 0.45
+        ctx.fillStyle = '#fff'
+        ctx.beginPath()
+        ctx.arc(ex, ey, hr * 0.32, 0, Math.PI * 2)
+        ctx.fill()
+        if (over) {
+          ctx.strokeStyle = '#1f1f1f'
+          ctx.lineWidth = 1.2
+          const k = hr * 0.18
+          ctx.beginPath()
+          ctx.moveTo(ex - k, ey - k)
+          ctx.lineTo(ex + k, ey + k)
+          ctx.moveTo(ex + k, ey - k)
+          ctx.lineTo(ex - k, ey + k)
+          ctx.stroke()
+        } else {
+          ctx.fillStyle = '#1f1f1f'
+          ctx.beginPath()
+          ctx.arc(ex + d.x * hr * 0.12, ey + d.y * hr * 0.12, hr * 0.16, 0, Math.PI * 2)
+          ctx.fill()
+        }
+      }
+
+      // overlay for ready / paused / game over
+      if (s.status !== 'running') {
+        const label = s.status === 'ready' ? 'Press an arrow key' : s.status === 'paused' ? 'Paused' : 'Game over'
+        ctx.fillStyle = s.status === 'ready' ? 'rgba(0, 0, 0, 0.12)' : 'rgba(0, 0, 0, 0.4)'
+        ctx.fillRect(0, 0, W, W)
+        ctx.font = `bold ${s.status === 'ready' ? 20 : 30}px system-ui, sans-serif`
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        ctx.lineWidth = 4
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)'
+        ctx.strokeText(label, W / 2, W / 2)
+        ctx.fillStyle = '#fff'
+        ctx.fillText(label, W / 2, W / 2)
+        if (s.status === 'over') {
+          ctx.font = '16px system-ui, sans-serif'
+          ctx.fillText(`Score: ${s.score}`, W / 2, W / 2 + 30)
+        }
       }
       raf = requestAnimationFrame(draw)
     }
@@ -226,7 +344,10 @@ export default function Snake() {
           display: 'block',
           width: SIZE * CELL,
           height: SIZE * CELL,
-          border: '2px solid #d9d9d9',
+          boxSizing: 'content-box',
+          borderRadius: 12,
+          border: '4px solid #578a34',
+          boxShadow: '0 6px 20px rgba(0, 0, 0, 0.18)',
           marginBottom: 16,
         }}
       />
