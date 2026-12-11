@@ -1,10 +1,10 @@
 import { useEffect, useLayoutEffect, useReducer, useRef } from 'react'
 import { Button, Card, Space, Tag, Typography } from 'antd'
 
-const { Title, Paragraph } = Typography
+const { Title, Paragraph, Text } = Typography
 
 const SIZE = 20
-const CELL = 18
+const CELL = 28
 const TICK_MS = 120
 
 type Point = { x: number; y: number }
@@ -331,19 +331,31 @@ export default function Snake() {
       <Title level={3} style={{ marginTop: 0 }}>
         Snake
       </Title>
-      <Space style={{ marginBottom: 8 }}>
-        <Tag color="green">Score: {score}</Tag>
-        <Tag>Length: {snake.length}</Tag>
-      </Space>
       <Paragraph>{message}</Paragraph>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          maxWidth: SIZE * CELL + 8,
+          marginBottom: 8,
+        }}
+      >
+        <Text strong style={{ fontSize: 24 }} aria-live="polite">
+          Score: {score}
+        </Text>
+        <Tag>Length: {snake.length}</Tag>
+      </div>
       <canvas
         ref={canvasRef}
         role="img"
         aria-label={`Snake board, score ${score}`}
         style={{
           display: 'block',
-          width: SIZE * CELL,
-          height: SIZE * CELL,
+          width: '100%',
+          maxWidth: SIZE * CELL,
+          height: 'auto',
+          aspectRatio: '1',
           boxSizing: 'content-box',
           borderRadius: 12,
           border: '4px solid #578a34',
