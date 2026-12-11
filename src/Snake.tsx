@@ -162,10 +162,10 @@ export default function Snake() {
       const t = s.status === 'running' ? Math.min((now - tickAt.current) / TICK_MS, 1) : 1
       const W = SIZE * CELL
 
-      // checkerboard grass
+      // dark blue checkerboard
       for (let y = 0; y < SIZE; y++) {
         for (let x = 0; x < SIZE; x++) {
-          ctx.fillStyle = (x + y) % 2 === 0 ? '#aad751' : '#a2d149'
+          ctx.fillStyle = (x + y) % 2 === 0 ? '#0f2a5c' : '#0c2452'
           ctx.fillRect(x * CELL, y * CELL, CELL, CELL)
         }
       }
@@ -358,7 +358,7 @@ export default function Snake() {
           aspectRatio: '1',
           boxSizing: 'content-box',
           borderRadius: 12,
-          border: '4px solid #578a34',
+          border: '4px solid #081a3d',
           boxShadow: '0 6px 20px rgba(0, 0, 0, 0.18)',
           marginBottom: 16,
         }}
