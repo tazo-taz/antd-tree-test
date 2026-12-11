@@ -466,7 +466,7 @@ export default function Snake() {
           <Text type="secondary" style={{ fontSize: 18 }}>
             High score: {best}
           </Text>
-          <Tag color="volcano">
+          <Tag color="green">
             Level {level}
             {level === MAX_LEVEL ? ' (max)' : ''}
           </Tag>
