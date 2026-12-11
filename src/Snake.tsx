@@ -214,7 +214,8 @@ export default function Snake() {
       const width = (i: number) => CELL * (0.82 - 0.3 * (n > 1 ? i / (n - 1) : 0))
       const color = (i: number) => {
         const k = n > 1 ? i / (n - 1) : 0
-        return `hsl(${215 - k * 10}, 75%, ${48 + k * 14}%)`
+        // blood red at the head, darkening towards the tail
+        return `hsl(${358 - k * 6}, 85%, ${38 - k * 16}%)`
       }
       ctx.lineCap = 'round'
       ctx.lineJoin = 'round'
@@ -242,22 +243,77 @@ export default function Snake() {
         }
       }
 
-      // head with eyes looking where it is going
+      // dark scale markings along the back
+      ctx.fillStyle = 'rgba(20, 0, 0, 0.45)'
+      for (let i = 1; i < n; i++) {
+        const w = width(i)
+        ctx.beginPath()
+        ctx.moveTo(pts[i].x, pts[i].y - w * 0.28)
+        ctx.lineTo(pts[i].x + w * 0.22, pts[i].y)
+        ctx.lineTo(pts[i].x, pts[i].y + w * 0.28)
+        ctx.lineTo(pts[i].x - w * 0.22, pts[i].y)
+        ctx.closePath()
+        ctx.fill()
+      }
+
+      // head: fangs, a flicking forked tongue and glowing slit eyes
       const head = pts[0]
       const d = STEP[s.dir]
       const hr = width(0) / 2 + 1
+      const over = s.status === 'over'
+      // perpendicular to the direction of travel
+      const px = -d.y
+      const py = d.x
+      if (!over && Math.sin(now / 120) > 0.3) {
+        const tx = head.x + d.x * hr * 0.9
+        const ty = head.y + d.y * hr * 0.9
+        const len = hr * 1.1
+        const ex = tx + d.x * len
+        const ey = ty + d.y * len
+        ctx.strokeStyle = '#7a0010'
+        ctx.lineWidth = 1.6
+        ctx.beginPath()
+        ctx.moveTo(tx, ty)
+        ctx.lineTo(ex, ey)
+        ctx.moveTo(ex, ey)
+        ctx.lineTo(ex + d.x * hr * 0.35 + px * hr * 0.25, ey + d.y * hr * 0.35 + py * hr * 0.25)
+        ctx.moveTo(ex, ey)
+        ctx.lineTo(ex + d.x * hr * 0.35 - px * hr * 0.25, ey + d.y * hr * 0.35 - py * hr * 0.25)
+        ctx.stroke()
+      }
+      ctx.fillStyle = '#f5f0e6'
+      for (const side of [-1, 1]) {
+        const bx = head.x + d.x * hr * 0.75 + px * side * hr * 0.35
+        const by = head.y + d.y * hr * 0.75 + py * side * hr * 0.35
+        ctx.beginPath()
+        ctx.moveTo(bx - px * hr * 0.12, by - py * hr * 0.12)
+        ctx.lineTo(bx + px * hr * 0.12, by + py * hr * 0.12)
+        ctx.lineTo(bx + d.x * hr * 0.45, by + d.y * hr * 0.45)
+        ctx.closePath()
+        ctx.fill()
+      }
       ctx.fillStyle = color(0)
       ctx.beginPath()
       ctx.arc(head.x, head.y, hr, 0, Math.PI * 2)
       ctx.fill()
-      const over = s.status === 'over'
       for (const side of [-1, 1]) {
-        const ex = head.x + d.x * hr * 0.3 + -d.y * side * hr * 0.45
-        const ey = head.y + d.y * hr * 0.3 + d.x * side * hr * 0.45
-        ctx.fillStyle = '#fff'
+        const ex = head.x + d.x * hr * 0.3 + px * side * hr * 0.45
+        const ey = head.y + d.y * hr * 0.3 + py * side * hr * 0.45
+        // angry brow slanting down towards the middle
+        ctx.strokeStyle = '#1a0000'
+        ctx.lineWidth = 2
         ctx.beginPath()
-        ctx.arc(ex, ey, hr * 0.32, 0, Math.PI * 2)
+        ctx.moveTo(ex - d.x * hr * 0.35 + px * side * hr * 0.3, ey - d.y * hr * 0.35 + py * side * hr * 0.3)
+        ctx.lineTo(ex + d.x * hr * 0.2 - px * side * hr * 0.3, ey + d.y * hr * 0.2 - py * side * hr * 0.3)
+        ctx.stroke()
+        ctx.save()
+        ctx.shadowColor = '#ffd400'
+        ctx.shadowBlur = over ? 0 : 8
+        ctx.fillStyle = over ? '#8c8c8c' : '#ffd400'
+        ctx.beginPath()
+        ctx.arc(ex, ey, hr * 0.3, 0, Math.PI * 2)
         ctx.fill()
+        ctx.restore()
         if (over) {
           ctx.strokeStyle = '#1f1f1f'
           ctx.lineWidth = 1.2
@@ -269,9 +325,18 @@ export default function Snake() {
           ctx.lineTo(ex - k, ey + k)
           ctx.stroke()
         } else {
-          ctx.fillStyle = '#1f1f1f'
+          // vertical slit pupil, across the direction of travel
+          ctx.fillStyle = '#0a0000'
           ctx.beginPath()
-          ctx.arc(ex + d.x * hr * 0.12, ey + d.y * hr * 0.12, hr * 0.16, 0, Math.PI * 2)
+          ctx.ellipse(
+            ex + d.x * hr * 0.08,
+            ey + d.y * hr * 0.08,
+            hr * 0.07,
+            hr * 0.26,
+            Math.atan2(py, px) + Math.PI / 2,
+            0,
+            Math.PI * 2,
+          )
           ctx.fill()
         }
       }
