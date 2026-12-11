@@ -477,7 +477,7 @@ export default function Snake() {
             <Progress
               percent={Math.round(speed * 100)}
               strokeColor="#52c41a"
-              size={{ width: 120 }}
+              size={{ width: 160 }}
               format={(p) => (p === 100 ? 'max' : `${p}%`)}
               aria-label="Speed"
             />
