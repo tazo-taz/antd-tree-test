@@ -6,6 +6,13 @@ const { Title, Paragraph, Text } = Typography
 const SIZE = 20
 const CELL = 28
 const TICK_MS = 95
+// the snake speeds up one level every APPLES_PER_LEVEL apples, up to MAX_LEVEL
+const APPLES_PER_LEVEL = 5
+const MAX_LEVEL = 10
+const SPEED_UP = 1.08
+
+const levelFor = (score: number) => Math.min(MAX_LEVEL, Math.floor(score / APPLES_PER_LEVEL) + 1)
+const tickMsFor = (level: number) => Math.round(TICK_MS / SPEED_UP ** (level - 1))
 const HIGH_SCORE_KEY = 'snake-high-score'
 
 // localStorage can be missing or blocked (private mode), so fall back quietly
@@ -164,22 +171,25 @@ export default function Snake() {
     tickAt.current = performance.now()
   }, [state])
 
+  const level = levelFor(score)
+  const tickMs = tickMsFor(level)
+
   // game ticks, driven by animation frames so they line up with the screen
   useEffect(() => {
     if (status !== 'running') return
     let raf = 0
     let last = performance.now()
     const loop = (now: number) => {
-      if (now - last >= TICK_MS) {
+      if (now - last >= tickMs) {
         // skip ahead if the tab was in the background instead of replaying many ticks
-        last = now - last > TICK_MS * 3 ? now : last + TICK_MS
+        last = now - last > tickMs * 3 ? now : last + tickMs
         dispatch({ type: 'tick', rand: Math.random() })
       }
       raf = requestAnimationFrame(loop)
     }
     raf = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(raf)
-  }, [status])
+  }, [status, tickMs])
 
   // drawing, every frame at the display refresh rate
   useEffect(() => {
@@ -193,7 +203,7 @@ export default function Snake() {
     let raf = 0
     const draw = (now: number) => {
       const s = stateRef.current
-      const t = s.status === 'running' ? Math.min((now - tickAt.current) / TICK_MS, 1) : 1
+      const t = s.status === 'running' ? Math.min((now - tickAt.current) / tickMsFor(levelFor(s.score)), 1) : 1
       const W = SIZE * CELL
 
       // dark blue checkerboard
@@ -456,6 +466,10 @@ export default function Snake() {
           <Text type="secondary" style={{ fontSize: 18 }}>
             High score: {best}
           </Text>
+          <Tag color="volcano">
+            Level {level}
+            {level === MAX_LEVEL ? ' (max)' : ''}
+          </Tag>
           <Button size="small" disabled={best === 0} onClick={resetHighScore}>
             Reset high score
           </Button>
