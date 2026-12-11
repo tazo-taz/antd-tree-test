@@ -457,19 +457,23 @@ export default function Snake() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 8,
           maxWidth: SIZE * CELL + 8,
           marginBottom: 8,
         }}
       >
-        <Space size="large" align="baseline">
-          <Text strong style={{ fontSize: 24 }} aria-live="polite">
+        <Space size="large" align="center" wrap>
+          <Text strong style={{ fontSize: 24, whiteSpace: 'nowrap' }} aria-live="polite">
             Score: {score}
           </Text>
-          <Text type="secondary" style={{ fontSize: 18 }}>
+          <Text type="secondary" style={{ fontSize: 18, whiteSpace: 'nowrap' }}>
             High score: {best}
           </Text>
           <Space size="small" align="center">
-            <Text type="secondary">Speed</Text>
+            <Text type="secondary" style={{ whiteSpace: 'nowrap' }}>
+              Speed
+            </Text>
             <Progress
               percent={Math.round(speed * 100)}
               strokeColor="#52c41a"
