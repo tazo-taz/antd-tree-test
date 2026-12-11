@@ -18,6 +18,14 @@ const loadHighScore = (): number => {
   }
 }
 
+const clearHighScore = () => {
+  try {
+    localStorage.removeItem(HIGH_SCORE_KEY)
+  } catch {
+    // ignore
+  }
+}
+
 const saveHighScore = (n: number) => {
   try {
     localStorage.setItem(HIGH_SCORE_KEY, String(n))
@@ -412,6 +420,11 @@ export default function Snake() {
     dispatch({ type: 'reset', rand: Math.random() })
   }
 
+  const resetHighScore = () => {
+    clearHighScore()
+    setHighScore(0)
+  }
+
   const message =
     status === 'ready'
       ? 'Press an arrow key (or WASD) to start.'
@@ -443,6 +456,9 @@ export default function Snake() {
           <Text type="secondary" style={{ fontSize: 18 }}>
             High score: {best}
           </Text>
+          <Button size="small" disabled={best === 0} onClick={resetHighScore}>
+            Reset high score
+          </Button>
         </Space>
         <Tag>Length: {snake.length}</Tag>
       </div>
