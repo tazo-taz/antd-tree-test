@@ -5,7 +5,7 @@ const { Title, Paragraph, Text } = Typography
 
 const SIZE = 20
 const CELL = 28
-const TICK_MS = 120
+const TICK_MS = 95
 
 type Point = { x: number; y: number }
 type Dir = 'up' | 'down' | 'left' | 'right'
@@ -180,8 +180,8 @@ export default function Snake() {
         ctx.ellipse(fx, fy + r * 0.85, r * 0.8, r * 0.3, 0, 0, Math.PI * 2)
         ctx.fill()
         const apple = ctx.createRadialGradient(fx - r * 0.3, fy - r * 0.3, r * 0.1, fx, fy, r)
-        apple.addColorStop(0, '#ff7875')
-        apple.addColorStop(1, '#cf1322')
+        apple.addColorStop(0, '#ff3b3b')
+        apple.addColorStop(1, '#e00000')
         ctx.fillStyle = apple
         ctx.beginPath()
         ctx.arc(fx, fy, r, 0, Math.PI * 2)
