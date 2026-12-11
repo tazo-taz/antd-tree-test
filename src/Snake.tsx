@@ -257,7 +257,7 @@ export default function Snake() {
         }
       })
       const n = pts.length
-      const width = (i: number) => CELL * (0.82 - 0.3 * (n > 1 ? i / (n - 1) : 0))
+      const width = (i: number) => CELL * (0.94 - 0.28 * (n > 1 ? i / (n - 1) : 0))
       const color = (i: number) => {
         const k = n > 1 ? i / (n - 1) : 0
         // blood red at the head, darkening towards the tail
