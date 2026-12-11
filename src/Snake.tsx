@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useReducer, useRef } from 'react'
+import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
 import { Button, Card, Space, Tag, Typography } from 'antd'
 
 const { Title, Paragraph, Text } = Typography
@@ -6,6 +6,25 @@ const { Title, Paragraph, Text } = Typography
 const SIZE = 20
 const CELL = 28
 const TICK_MS = 95
+const HIGH_SCORE_KEY = 'snake-high-score'
+
+// localStorage can be missing or blocked (private mode), so fall back quietly
+const loadHighScore = (): number => {
+  try {
+    const n = Number(localStorage.getItem(HIGH_SCORE_KEY))
+    return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0
+  } catch {
+    return 0
+  }
+}
+
+const saveHighScore = (n: number) => {
+  try {
+    localStorage.setItem(HIGH_SCORE_KEY, String(n))
+  } catch {
+    // ignore
+  }
+}
 
 type Point = { x: number; y: number }
 type Dir = 'up' | 'down' | 'left' | 'right'
@@ -119,6 +138,13 @@ const reducer = (state: State, action: Action): State => {
 export default function Snake() {
   const [state, dispatch] = useReducer(reducer, undefined, () => initial(Math.random()))
   const { snake, score, status } = state
+  const [highScore, setHighScore] = useState(loadHighScore)
+  const best = Math.max(highScore, score)
+
+  // save the high score as soon as it is beaten
+  useEffect(() => {
+    if (score > highScore) saveHighScore(score)
+  }, [score, highScore])
 
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const stateRef = useRef(state)
@@ -380,7 +406,11 @@ export default function Snake() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const reset = () => dispatch({ type: 'reset', rand: Math.random() })
+  const reset = () => {
+    // carry the best score of the finished game over before the score goes back to 0
+    setHighScore(best)
+    dispatch({ type: 'reset', rand: Math.random() })
+  }
 
   const message =
     status === 'ready'
@@ -406,9 +436,14 @@ export default function Snake() {
           marginBottom: 8,
         }}
       >
-        <Text strong style={{ fontSize: 24 }} aria-live="polite">
-          Score: {score}
-        </Text>
+        <Space size="large" align="baseline">
+          <Text strong style={{ fontSize: 24 }} aria-live="polite">
+            Score: {score}
+          </Text>
+          <Text type="secondary" style={{ fontSize: 18 }}>
+            High score: {best}
+          </Text>
+        </Space>
         <Tag>Length: {snake.length}</Tag>
       </div>
       <canvas
