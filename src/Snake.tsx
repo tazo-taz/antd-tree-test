@@ -1,18 +1,20 @@
 import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
-import { Button, Card, Space, Tag, Typography } from 'antd'
+import { Button, Card, Progress, Space, Tag, Typography } from 'antd'
 
 const { Title, Paragraph, Text } = Typography
 
 const SIZE = 20
 const CELL = 28
-const TICK_MS = 95
-// the snake speeds up one level every APPLES_PER_LEVEL apples, up to MAX_LEVEL
-const APPLES_PER_LEVEL = 5
-const MAX_LEVEL = 10
-const SPEED_UP = 1.08
+// the snake starts slow and speeds up a little with every apple,
+// reaching full speed after TOP_SPEED_APPLES apples
+const START_TICK_MS = 180
+const TOP_TICK_MS = 60
+const TOP_SPEED_APPLES = 40
 
-const levelFor = (score: number) => Math.min(MAX_LEVEL, Math.floor(score / APPLES_PER_LEVEL) + 1)
-const tickMsFor = (level: number) => Math.round(TICK_MS / SPEED_UP ** (level - 1))
+// 0 at the start, 1 at full speed
+const speedFor = (score: number) => Math.min(score / TOP_SPEED_APPLES, 1)
+const tickMsFor = (score: number) =>
+  Math.round(START_TICK_MS - (START_TICK_MS - TOP_TICK_MS) * speedFor(score))
 const HIGH_SCORE_KEY = 'snake-high-score'
 
 // localStorage can be missing or blocked (private mode), so fall back quietly
@@ -171,8 +173,8 @@ export default function Snake() {
     tickAt.current = performance.now()
   }, [state])
 
-  const level = levelFor(score)
-  const tickMs = tickMsFor(level)
+  const speed = speedFor(score)
+  const tickMs = tickMsFor(score)
 
   // game ticks, driven by animation frames so they line up with the screen
   useEffect(() => {
@@ -203,7 +205,7 @@ export default function Snake() {
     let raf = 0
     const draw = (now: number) => {
       const s = stateRef.current
-      const t = s.status === 'running' ? Math.min((now - tickAt.current) / tickMsFor(levelFor(s.score)), 1) : 1
+      const t = s.status === 'running' ? Math.min((now - tickAt.current) / tickMsFor(s.score), 1) : 1
       const W = SIZE * CELL
 
       // dark blue checkerboard
@@ -466,10 +468,16 @@ export default function Snake() {
           <Text type="secondary" style={{ fontSize: 18 }}>
             High score: {best}
           </Text>
-          <Tag color="green">
-            Level {level}
-            {level === MAX_LEVEL ? ' (max)' : ''}
-          </Tag>
+          <Space size="small" align="center">
+            <Text type="secondary">Speed</Text>
+            <Progress
+              percent={Math.round(speed * 100)}
+              strokeColor="#52c41a"
+              size={{ width: 120 }}
+              format={(p) => (p === 100 ? 'max' : `${p}%`)}
+              aria-label="Speed"
+            />
+          </Space>
           <Button size="small" disabled={best === 0} onClick={resetHighScore}>
             Reset high score
           </Button>
