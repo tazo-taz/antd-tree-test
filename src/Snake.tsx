@@ -352,8 +352,8 @@ export default function Snake() {
       // head: fangs, a flicking forked tongue and glowing slit eyes
       const head = pts[0]
       const d = STEP[s.dir]
-      // a bit bigger than the body so the face on it is easy to see
-      const hr = width(0) / 2 + 5
+      // much bigger than the body so the face on it is easy to see
+      const hr = CELL * 0.95
       const over = s.status === 'over'
       // perpendicular to the direction of travel
       const px = -d.y
@@ -394,18 +394,19 @@ export default function Snake() {
         // the photo as the face, inside a glowing ring in the head colour
         ctx.save()
         ctx.beginPath()
-        ctx.arc(head.x, head.y, hr - 2, 0, Math.PI * 2)
+        ctx.arc(head.x, head.y, hr - 1, 0, Math.PI * 2)
         ctx.clip()
         if (over) ctx.filter = 'grayscale(1)'
-        ctx.drawImage(headImg, head.x - hr + 2, head.y - hr + 2, (hr - 2) * 2, (hr - 2) * 2)
+        ctx.imageSmoothingQuality = 'high'
+        ctx.drawImage(headImg, head.x - hr, head.y - hr, hr * 2, hr * 2)
         ctx.restore()
         ctx.save()
         ctx.shadowColor = color(0)
         ctx.shadowBlur = glow * 0.6
         ctx.strokeStyle = color(0)
-        ctx.lineWidth = 3
+        ctx.lineWidth = 2.5
         ctx.beginPath()
-        ctx.arc(head.x, head.y, hr - 1.5, 0, Math.PI * 2)
+        ctx.arc(head.x, head.y, hr - 1, 0, Math.PI * 2)
         ctx.stroke()
         ctx.restore()
       } else for (const side of [-1, 1]) {
