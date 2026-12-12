@@ -591,7 +591,6 @@ export default function Snake() {
               fontFamily: ARCADE_FONT,
               fontWeight: 900,
               letterSpacing: 8,
-              textTransform: 'uppercase',
               background: 'linear-gradient(90deg, #ff4d9d, #ffd400, #3cf0c0, #4d8cff)',
               WebkitBackgroundClip: 'text',
               backgroundClip: 'text',
@@ -599,7 +598,7 @@ export default function Snake() {
               filter: 'drop-shadow(0 0 10px rgba(60, 240, 192, 0.45))',
             }}
           >
-            Snake
+            Snake 427ob
           </Title>
           <Space size="small" align="center">
             {statusTag}
