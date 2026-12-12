@@ -56,5 +56,5 @@ const cats: Animal[] = [
 ]
 
 export default function Cats() {
-  return <PhotoGallery title="Cat gallery" items={cats} />
+  return <PhotoGallery title="Cats" items={cats} />
 }

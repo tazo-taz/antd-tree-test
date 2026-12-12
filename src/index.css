@@ -95,3 +95,69 @@ body {
     transform: none;
   }
 }
+
+/* Arcade pages (X and O, galleries) */
+.ttt-cell {
+  transition:
+    transform 0.12s,
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.ttt-cell:not(:disabled):hover {
+  transform: scale(1.04);
+  border-color: rgba(60, 240, 192, 0.7) !important;
+  box-shadow: 0 0 14px rgba(60, 240, 192, 0.45) !important;
+}
+
+.ttt-cell:focus-visible,
+.arcade-tile:focus-visible {
+  outline: 2px solid #ffd400;
+  outline-offset: 2px;
+}
+
+.arcade-tile {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  color: #e6e6ff;
+  background: #120d33;
+  border: 2px solid color-mix(in srgb, var(--glow) 40%, transparent);
+  border-radius: 14px;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s,
+    border-color 0.15s;
+}
+
+.arcade-tile:hover {
+  transform: translateY(-3px);
+  border-color: var(--glow);
+  box-shadow:
+    0 0 16px color-mix(in srgb, var(--glow) 60%, transparent),
+    0 0 40px color-mix(in srgb, var(--glow) 20%, transparent);
+}
+
+.arcade-tile img {
+  display: block;
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  filter: saturate(1.1) contrast(1.05);
+}
+
+.arcade-tile-label {
+  display: block;
+  padding: 8px 10px;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
