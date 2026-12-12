@@ -1,7 +1,12 @@
 import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
 import { Button, Card, ConfigProvider, Progress, Space, Statistic, Tag, Typography, theme } from 'antd'
+import snakeHeadUrl from './assets/snake-head.jpg'
 
 const { Title, Text } = Typography
+
+// photo drawn on the snake's head, loaded once for the canvas
+const headImg = new Image()
+headImg.src = snakeHeadUrl
 
 // one colour per speed-bar step, green through yellow to red
 const SPEED_COLORS = Array.from({ length: 20 }, (_, i) => `hsl(${165 - i * 8.5}, 90%, 58%)`)
@@ -336,7 +341,8 @@ export default function Snake() {
       // head: fangs, a flicking forked tongue and glowing slit eyes
       const head = pts[0]
       const d = STEP[s.dir]
-      const hr = width(0) / 2 + 1
+      // a bit bigger than the body so the face on it is easy to see
+      const hr = width(0) / 2 + 5
       const over = s.status === 'over'
       // perpendicular to the direction of travel
       const px = -d.y
@@ -373,7 +379,25 @@ export default function Snake() {
       ctx.beginPath()
       ctx.arc(head.x, head.y, hr, 0, Math.PI * 2)
       ctx.fill()
-      for (const side of [-1, 1]) {
+      if (headImg.complete && headImg.naturalWidth > 0) {
+        // the photo as the face, inside a glowing ring in the head colour
+        ctx.save()
+        ctx.beginPath()
+        ctx.arc(head.x, head.y, hr - 2, 0, Math.PI * 2)
+        ctx.clip()
+        if (over) ctx.filter = 'grayscale(1)'
+        ctx.drawImage(headImg, head.x - hr + 2, head.y - hr + 2, (hr - 2) * 2, (hr - 2) * 2)
+        ctx.restore()
+        ctx.save()
+        ctx.shadowColor = color(0)
+        ctx.shadowBlur = glow * 0.6
+        ctx.strokeStyle = color(0)
+        ctx.lineWidth = 3
+        ctx.beginPath()
+        ctx.arc(head.x, head.y, hr - 1.5, 0, Math.PI * 2)
+        ctx.stroke()
+        ctx.restore()
+      } else for (const side of [-1, 1]) {
         const ex = head.x + d.x * hr * 0.3 + px * side * hr * 0.45
         const ey = head.y + d.y * hr * 0.3 + py * side * hr * 0.45
         // angry brow slanting down towards the middle
