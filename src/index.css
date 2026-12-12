@@ -162,7 +162,7 @@ body {
   text-overflow: ellipsis;
 }
 
-/* Cats page snowfall */
+/* Cats page: cute cats falling like snow */
 .snowfall {
   position: fixed;
   inset: 0;
@@ -178,8 +178,7 @@ body {
   align-items: center;
   justify-content: center;
   line-height: 1;
-  color: #9fd3ff;
-  text-shadow: 0 0 6px rgba(80, 160, 255, 0.6);
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.2));
   cursor: pointer;
   pointer-events: auto;
   user-select: none;

@@ -3,20 +3,23 @@ import type { CSSProperties, MouseEvent } from 'react'
 
 const FLAKE_COUNT = 24
 const FLAKE_SIZE = 40
+// cute cat faces that fall instead of snowflakes
+const CATS = ['🐱', '😺', '😸', '😻', '😽', '🐈', '😹']
 
-type Flake = { id: number; left: number; duration: number; delay: number; drift: number; spin: number }
+type Flake = { id: number; cat: string; left: number; duration: number; delay: number; drift: number; spin: number }
 
 type Bubble = { id: number; x: number; y: number }
 
 const makeFlakes = (): Flake[] =>
   Array.from({ length: FLAKE_COUNT }, (_, id) => ({
     id,
+    cat: CATS[id % CATS.length],
     left: Math.random() * 100,
     duration: 8 + Math.random() * 8,
     // negative delay so the screen is already full of snow on first render
     delay: -Math.random() * 16,
     drift: (Math.random() - 0.5) * 160,
-    spin: (Math.random() < 0.5 ? -1 : 1) * (180 + Math.random() * 360),
+    spin: (Math.random() < 0.5 ? -1 : 1) * (20 + Math.random() * 40),
   }))
 
 let audio: AudioContext | null = null
@@ -88,7 +91,7 @@ export default function Snowfall() {
             } as CSSProperties
           }
         >
-          {'\u2744\uFE0E'}
+          {f.cat}
         </span>
       ))}
       {bubbles.map((b) => (
