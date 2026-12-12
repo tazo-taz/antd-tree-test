@@ -1,22 +1,22 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, MouseEvent } from 'react'
 
-const FLAKE_COUNT = 24
+const FLAKE_COUNT = 40
+// the cat photo is 40x40, but the clickable area around it is bigger so it is easy to hit
 const FLAKE_SIZE = 40
-// cute cat faces that fall instead of snowflakes
-const CATS = ['🐱', '😺', '😸', '😻', '😽', '🐈', '😹']
+const HIT_SIZE = 72
 
-type Flake = { id: number; cat: string; left: number; duration: number; delay: number; drift: number; spin: number }
+type Flake = { id: number; src: string; left: number; duration: number; delay: number; drift: number; spin: number }
 
 type Bubble = { id: number; x: number; y: number }
 
-const makeFlakes = (): Flake[] =>
+const makeFlakes = (images: string[]): Flake[] =>
   Array.from({ length: FLAKE_COUNT }, (_, id) => ({
     id,
-    cat: CATS[id % CATS.length],
+    src: images[id % images.length],
     left: Math.random() * 100,
     duration: 8 + Math.random() * 8,
-    // negative delay so the screen is already full of snow on first render
+    // negative delay so the screen is already full of cats on first render
     delay: -Math.random() * 16,
     drift: (Math.random() - 0.5) * 160,
     spin: (Math.random() < 0.5 ? -1 : 1) * (20 + Math.random() * 40),
@@ -56,8 +56,9 @@ const playMeow = () => {
   }
 }
 
-export default function Snowfall() {
-  const [flakes] = useState(makeFlakes)
+// cat photos falling like snow; clicking one meows
+export default function Snowfall({ images }: { images: string[] }) {
+  const [flakes] = useState(() => makeFlakes(images))
   const [bubbles, setBubbles] = useState<Bubble[]>([])
   const nextId = useRef(0)
   const timers = useRef<number[]>([])
@@ -76,14 +77,13 @@ export default function Snowfall() {
       {flakes.map((f) => (
         <span
           key={f.id}
-          className="snowflake"
+          className="falling-cat"
           onClick={meow}
           style={
             {
-              left: `${f.left}%`,
-              width: FLAKE_SIZE,
-              height: FLAKE_SIZE,
-              fontSize: FLAKE_SIZE,
+              left: `calc(${f.left}% - ${HIT_SIZE / 2}px)`,
+              width: HIT_SIZE,
+              height: HIT_SIZE,
               animationDuration: `${f.duration}s`,
               animationDelay: `${f.delay}s`,
               '--drift': `${f.drift}px`,
@@ -91,7 +91,7 @@ export default function Snowfall() {
             } as CSSProperties
           }
         >
-          {f.cat}
+          <img src={f.src} alt="" width={FLAKE_SIZE} height={FLAKE_SIZE} draggable={false} />
         </span>
       ))}
       {bubbles.map((b) => (
