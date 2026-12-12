@@ -15,8 +15,8 @@ const ARCADE_FONT = "'Courier New', ui-monospace, monospace"
 
 const SIZE = 20
 const CELL = 28
-// the snake starts slow and speeds up a little with every apple,
-// reaching full speed after TOP_SPEED_APPLES apples
+// the snake starts slow and speeds up a little with every bun,
+// reaching full speed after TOP_SPEED_APPLES buns
 const START_TICK_MS = 180
 const TOP_TICK_MS = 60
 const TOP_SPEED_APPLES = 40
@@ -236,35 +236,46 @@ export default function Snake() {
       }
       ctx.stroke()
 
-      // apple with a soft pulse, shine, stem and leaf
+      // golden bun with a soft pulse, sesame seeds and a shine
       if (s.food.x >= 0) {
         const fx = (s.food.x + 0.5) * CELL
         const fy = (s.food.y + 0.5) * CELL
-        const r = CELL * 0.4 * (1 + Math.sin(now / 200) * 0.06)
+        const r = CELL * 0.42 * (1 + Math.sin(now / 200) * 0.06)
         ctx.fillStyle = 'rgba(0, 0, 0, 0.15)'
         ctx.beginPath()
-        ctx.ellipse(fx, fy + r * 0.85, r * 0.8, r * 0.3, 0, 0, Math.PI * 2)
+        ctx.ellipse(fx, fy + r * 0.7, r * 0.95, r * 0.28, 0, 0, Math.PI * 2)
         ctx.fill()
-        const apple = ctx.createRadialGradient(fx - r * 0.3, fy - r * 0.3, r * 0.1, fx, fy, r)
-        apple.addColorStop(0, '#ff3b3b')
-        apple.addColorStop(1, '#e00000')
-        ctx.fillStyle = apple
+        // flat pale bottom
+        ctx.fillStyle = '#e8b56a'
         ctx.beginPath()
-        ctx.arc(fx, fy, r, 0, Math.PI * 2)
+        ctx.ellipse(fx, fy + r * 0.3, r, r * 0.35, 0, 0, Math.PI * 2)
         ctx.fill()
-        ctx.strokeStyle = '#5c3b1e'
-        ctx.lineWidth = 1.5
+        // domed baked top
+        const bun = ctx.createRadialGradient(fx - r * 0.3, fy - r * 0.4, r * 0.1, fx, fy, r * 1.1)
+        bun.addColorStop(0, '#f7c46c')
+        bun.addColorStop(0.6, '#d98a2b')
+        bun.addColorStop(1, '#a85a14')
+        ctx.fillStyle = bun
         ctx.beginPath()
-        ctx.moveTo(fx, fy - r * 0.7)
-        ctx.lineTo(fx + 1, fy - r * 1.25)
-        ctx.stroke()
-        ctx.fillStyle = '#389e0d'
-        ctx.beginPath()
-        ctx.ellipse(fx + r * 0.45, fy - r * 1.05, r * 0.35, r * 0.17, -0.5, 0, Math.PI * 2)
+        ctx.ellipse(fx, fy + r * 0.2, r, r * 0.85, 0, Math.PI, 0)
+        ctx.ellipse(fx, fy + r * 0.2, r, r * 0.25, 0, 0, Math.PI)
         ctx.fill()
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.6)'
+        // sesame seeds
+        ctx.fillStyle = '#fff4dc'
+        for (const [sx, sy, rot] of [
+          [-0.45, -0.2, 0.6],
+          [0, -0.45, 0],
+          [0.45, -0.2, -0.6],
+          [-0.2, 0.05, 0.3],
+          [0.25, 0.05, -0.3],
+        ]) {
+          ctx.beginPath()
+          ctx.ellipse(fx + sx * r, fy + sy * r, r * 0.11, r * 0.06, rot, 0, Math.PI * 2)
+          ctx.fill()
+        }
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)'
         ctx.beginPath()
-        ctx.arc(fx - r * 0.35, fy - r * 0.35, r * 0.18, 0, Math.PI * 2)
+        ctx.ellipse(fx - r * 0.35, fy - r * 0.35, r * 0.2, r * 0.1, -0.5, 0, Math.PI * 2)
         ctx.fill()
       }
 
@@ -515,7 +526,7 @@ export default function Snake() {
         ? 'Paused. Press space to continue.'
         : status === 'over'
           ? `Game over! Final score: ${score}.`
-          : 'Eat the food, avoid the walls and your tail. Space pauses.'
+          : 'Eat the buns, avoid the walls and your tail. Space pauses.'
 
   const statusTag =
     status === 'running' ? (
