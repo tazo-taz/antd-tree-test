@@ -60,7 +60,7 @@ export default function Cats() {
   return (
     <>
       <PhotoGallery title="Cats" items={cats} />
-      <Snowfall />
+      <Snowfall images={cats.map((c) => c.src)} />
     </>
   )
 }
