@@ -7,8 +7,9 @@ import Cats from './Cats'
 import Credits from './Credits'
 import TicTacToe from './TicTacToe'
 import Snake from './Snake'
+import TodoPage from './Todo'
 
-type Page = 'tree' | 'about' | 'gallery' | 'cats' | 'credits' | 'tictactoe' | 'snake'
+type Page = 'tree' | 'about' | 'gallery' | 'cats' | 'credits' | 'tictactoe' | 'snake' | 'todo'
 
 const fromHash = (): Page => {
   if (window.location.hash === '#/about') return 'about'
@@ -17,6 +18,7 @@ const fromHash = (): Page => {
   if (window.location.hash === '#/credits') return 'credits'
   if (window.location.hash === '#/tictactoe') return 'tictactoe'
   if (window.location.hash === '#/snake') return 'snake'
+  if (window.location.hash === '#/todo') return 'todo'
   return 'tree'
 }
 
@@ -45,6 +47,7 @@ export default function Root() {
           { label: 'Credits', value: 'credits' },
           { label: 'X and O', value: 'tictactoe' },
           { label: 'Snake', value: 'snake' },
+          { label: 'Todo', value: 'todo' },
         ]}
       />
       {page === 'about' ? <About /> : page === 'gallery' ? (
@@ -57,6 +60,8 @@ export default function Root() {
         <TicTacToe />
       ) : page === 'snake' ? (
         <Snake />
+      ) : page === 'todo' ? (
+        <TodoPage />
       ) : (
         <App />
       )}
