@@ -292,10 +292,11 @@ export default function Snake() {
       const color = (i: number) => {
         const k = n > 1 ? i / (n - 1) : 0
         // colourful rainbow skin: hue shifts each segment and slowly flows along the body
-        return `hsl(${(i * 28 + now / 15) % 360}, 90%, ${55 - k * 12}%)`
+        return `hsl(${(i * 28 + now / 15) % 360}, 100%, ${60 - k * 10}%)`
       }
+      const halo = (i: number, a: number) => `hsla(${(i * 28 + now / 15) % 360}, 100%, 60%, ${a})`
       // pulsing neon glow strength
-      const glow = CELL * (0.45 + 0.2 * Math.sin(now / 250))
+      const glow = CELL * (0.9 + 0.35 * Math.sin(now / 250))
       ctx.lineCap = 'round'
       ctx.lineJoin = 'round'
       // drop shadow under the whole body
@@ -307,6 +308,20 @@ export default function Snake() {
         ctx.lineTo(pts[i - 1].x + 2, pts[i - 1].y + 3)
         ctx.stroke()
       }
+      // rainbow glow halo: wide soft strokes added on top of each other so the colours shine
+      ctx.globalCompositeOperation = 'lighter'
+      for (const [scale, alpha] of [
+        [2.2, 0.08],
+        [1.6, 0.14],
+      ] as const) {
+        for (let i = n - 1; i >= 0; i--) {
+          ctx.fillStyle = halo(i, alpha)
+          ctx.beginPath()
+          ctx.arc(pts[i].x, pts[i].y, (width(i) * scale) / 2, 0, Math.PI * 2)
+          ctx.fill()
+        }
+      }
+      ctx.globalCompositeOperation = 'source-over'
       ctx.shadowBlur = glow
       for (let i = n - 1; i >= 0; i--) {
         ctx.shadowColor = color(i)
