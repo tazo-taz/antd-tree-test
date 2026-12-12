@@ -598,7 +598,7 @@ export default function Snake() {
               filter: 'drop-shadow(0 0 10px rgba(60, 240, 192, 0.45))',
             }}
           >
-            Snake urd2t
+            Snake i2a22
           </Title>
           <Space size="small" align="center">
             {statusTag}
@@ -694,6 +694,14 @@ export default function Snake() {
             }}
           />
         </div>
+
+        <Space orientation="vertical" size={0} style={{ width: '100%', alignItems: 'center', textAlign: 'center' }}>
+          <Text strong style={{ fontFamily: ARCADE_FONT, letterSpacing: 2 }}>
+            Snake dwdm9
+          </Text>
+          <Text type="secondary">arrows to move</Text>
+          <Text type="secondary">space to pause</Text>
+        </Space>
 
         <div className="snake-panel">
           <div
