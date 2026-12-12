@@ -161,3 +161,80 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* Cats page snowfall */
+.snowfall {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+.snowflake {
+  position: absolute;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  color: #9fd3ff;
+  text-shadow: 0 0 6px rgba(80, 160, 255, 0.6);
+  cursor: pointer;
+  pointer-events: auto;
+  user-select: none;
+  animation-name: snowflake-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes snowflake-fall {
+  0% {
+    transform: translate(0, -60px) rotate(0deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--drift), calc(100vh - 20px)) rotate(var(--spin));
+    opacity: 0;
+  }
+}
+
+.meow-bubble {
+  position: fixed;
+  transform: translate(-50%, -100%);
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #fff;
+  color: #d4380d;
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+  white-space: nowrap;
+  animation: meow-pop 1s ease-out forwards;
+}
+
+@keyframes meow-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -60%) scale(0.6);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -110%) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -220%) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake {
+    animation-duration: 40s !important;
+  }
+}

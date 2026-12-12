@@ -1,5 +1,6 @@
 import { PhotoGallery } from './Gallery'
 import type { Animal } from './Gallery'
+import Snowfall from './Snowfall'
 
 // Photos from The Cat API image collection (https://thecatapi.com).
 const cats: Animal[] = [
@@ -56,5 +57,10 @@ const cats: Animal[] = [
 ]
 
 export default function Cats() {
-  return <PhotoGallery title="Cats" items={cats} />
+  return (
+    <>
+      <PhotoGallery title="Cats" items={cats} />
+      <Snowfall />
+    </>
+  )
 }
