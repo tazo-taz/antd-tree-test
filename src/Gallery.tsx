@@ -1,7 +1,11 @@
 import { useState } from 'react'
-import { Card, Col, Image, Modal, Row, Typography } from 'antd'
+import { Col, Image, Modal, Row, Typography } from 'antd'
+import { ArcadeCard, ArcadeTitle } from './Arcade'
+import { NEON } from './arcadeTheme'
 
 const { Paragraph, Text } = Typography
+
+const GLOW = [NEON.cyan, NEON.pink, NEON.yellow, NEON.blue]
 
 export type Animal = { name: string; src: string; description: string }
 
@@ -63,46 +67,58 @@ export function PhotoGallery({ title, items }: { title: string; items: Animal[] 
   const [open, setOpen] = useState<Animal | null>(null)
 
   return (
-    <Card title={title} style={{ background: '#ff4d4f' }}>
-      <Row gutter={[16, 16]}>
-        {items.map((dog) => (
-          <Col key={dog.name} xs={12} sm={8}>
-            <Card
-              hoverable
-              size="small"
-              onClick={() => setOpen(dog)}
-              cover={
-                <img
-                  alt={dog.name}
-                  src={dog.src}
-                  loading="lazy"
-                  style={{ height: 160, objectFit: 'cover' }}
-                />
-              }
-            >
-              <Text strong>{dog.name}</Text>
-            </Card>
-          </Col>
-        ))}
+    <ArcadeCard>
+      <div style={{ textAlign: 'center' }}>
+        <ArcadeTitle>{title}</ArcadeTitle>
+        <Text type="secondary">
+          {items.length} entries · tap a card to see more
+        </Text>
+      </div>
+
+      <Row gutter={[16, 16]} style={{ width: '100%' }}>
+        {items.map((item, i) => {
+          const color = GLOW[i % GLOW.length]
+          return (
+            <Col key={item.name} xs={12} sm={8}>
+              <button
+                type="button"
+                className="arcade-tile"
+                onClick={() => setOpen(item)}
+                style={{ ['--glow' as string]: color }}
+              >
+                <img alt={item.name} src={item.src} loading="lazy" />
+                <span className="arcade-tile-label">
+                  <span style={{ color, opacity: 0.8 }}>{String(i + 1).padStart(2, '0')}</span>{' '}
+                  {item.name}
+                </span>
+              </button>
+            </Col>
+          )
+        })}
       </Row>
 
-      <Modal open={open !== null} title={open?.name} footer={null} onCancel={() => setOpen(null)}>
+      <Modal
+        open={open !== null}
+        title={<span style={{ letterSpacing: 2, textTransform: 'uppercase' }}>{open?.name}</span>}
+        footer={null}
+        onCancel={() => setOpen(null)}
+      >
         {open && (
           <>
             <Image
               src={open.src}
               alt={open.name}
               width="100%"
-              style={{ maxHeight: 420, objectFit: 'contain' }}
+              style={{ maxHeight: 420, objectFit: 'contain', borderRadius: 12 }}
             />
             <Paragraph style={{ marginTop: 12, marginBottom: 0 }}>{open.description}</Paragraph>
           </>
         )}
       </Modal>
-    </Card>
+    </ArcadeCard>
   )
 }
 
 export default function Gallery() {
-  return <PhotoGallery title="Dog gallery" items={dogs} />
+  return <PhotoGallery title="Dogs" items={dogs} />
 }

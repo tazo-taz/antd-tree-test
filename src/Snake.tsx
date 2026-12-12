@@ -1,7 +1,12 @@
 import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
 import { Button, Card, ConfigProvider, Progress, Space, Statistic, Tag, Typography, theme } from 'antd'
+import snakeHeadUrl from './assets/snake-head.jpg'
 
 const { Title, Text } = Typography
+
+// photo drawn on the snake's head, loaded once for the canvas
+const headImg = new Image()
+headImg.src = snakeHeadUrl
 
 // one colour per speed-bar step, green through yellow to red
 const SPEED_COLORS = Array.from({ length: 20 }, (_, i) => `hsl(${165 - i * 8.5}, 90%, 58%)`)
@@ -10,8 +15,8 @@ const ARCADE_FONT = "'Courier New', ui-monospace, monospace"
 
 const SIZE = 20
 const CELL = 28
-// the snake starts slow and speeds up a little with every apple,
-// reaching full speed after TOP_SPEED_APPLES apples
+// the snake starts slow and speeds up a little with every bun,
+// reaching full speed after TOP_SPEED_APPLES buns
 const START_TICK_MS = 180
 const TOP_TICK_MS = 60
 const TOP_SPEED_APPLES = 40
@@ -231,35 +236,46 @@ export default function Snake() {
       }
       ctx.stroke()
 
-      // apple with a soft pulse, shine, stem and leaf
+      // golden bun with a soft pulse, sesame seeds and a shine
       if (s.food.x >= 0) {
         const fx = (s.food.x + 0.5) * CELL
         const fy = (s.food.y + 0.5) * CELL
-        const r = CELL * 0.4 * (1 + Math.sin(now / 200) * 0.06)
+        const r = CELL * 0.42 * (1 + Math.sin(now / 200) * 0.06)
         ctx.fillStyle = 'rgba(0, 0, 0, 0.15)'
         ctx.beginPath()
-        ctx.ellipse(fx, fy + r * 0.85, r * 0.8, r * 0.3, 0, 0, Math.PI * 2)
+        ctx.ellipse(fx, fy + r * 0.7, r * 0.95, r * 0.28, 0, 0, Math.PI * 2)
         ctx.fill()
-        const apple = ctx.createRadialGradient(fx - r * 0.3, fy - r * 0.3, r * 0.1, fx, fy, r)
-        apple.addColorStop(0, '#ff3b3b')
-        apple.addColorStop(1, '#e00000')
-        ctx.fillStyle = apple
+        // flat pale bottom
+        ctx.fillStyle = '#e8b56a'
         ctx.beginPath()
-        ctx.arc(fx, fy, r, 0, Math.PI * 2)
+        ctx.ellipse(fx, fy + r * 0.3, r, r * 0.35, 0, 0, Math.PI * 2)
         ctx.fill()
-        ctx.strokeStyle = '#5c3b1e'
-        ctx.lineWidth = 1.5
+        // domed baked top
+        const bun = ctx.createRadialGradient(fx - r * 0.3, fy - r * 0.4, r * 0.1, fx, fy, r * 1.1)
+        bun.addColorStop(0, '#f7c46c')
+        bun.addColorStop(0.6, '#d98a2b')
+        bun.addColorStop(1, '#a85a14')
+        ctx.fillStyle = bun
         ctx.beginPath()
-        ctx.moveTo(fx, fy - r * 0.7)
-        ctx.lineTo(fx + 1, fy - r * 1.25)
-        ctx.stroke()
-        ctx.fillStyle = '#389e0d'
-        ctx.beginPath()
-        ctx.ellipse(fx + r * 0.45, fy - r * 1.05, r * 0.35, r * 0.17, -0.5, 0, Math.PI * 2)
+        ctx.ellipse(fx, fy + r * 0.2, r, r * 0.85, 0, Math.PI, 0)
+        ctx.ellipse(fx, fy + r * 0.2, r, r * 0.25, 0, 0, Math.PI)
         ctx.fill()
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.6)'
+        // sesame seeds
+        ctx.fillStyle = '#fff4dc'
+        for (const [sx, sy, rot] of [
+          [-0.45, -0.2, 0.6],
+          [0, -0.45, 0],
+          [0.45, -0.2, -0.6],
+          [-0.2, 0.05, 0.3],
+          [0.25, 0.05, -0.3],
+        ]) {
+          ctx.beginPath()
+          ctx.ellipse(fx + sx * r, fy + sy * r, r * 0.11, r * 0.06, rot, 0, Math.PI * 2)
+          ctx.fill()
+        }
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)'
         ctx.beginPath()
-        ctx.arc(fx - r * 0.35, fy - r * 0.35, r * 0.18, 0, Math.PI * 2)
+        ctx.ellipse(fx - r * 0.35, fy - r * 0.35, r * 0.2, r * 0.1, -0.5, 0, Math.PI * 2)
         ctx.fill()
       }
 
@@ -336,7 +352,9 @@ export default function Snake() {
       // head: fangs, a flicking forked tongue and glowing slit eyes
       const head = pts[0]
       const d = STEP[s.dir]
-      const hr = width(0) / 2 + 1
+      // a little bigger than the body so the face on it is easy to see
+      const hr = CELL * 0.7
+      const hasPhoto = headImg.complete && headImg.naturalWidth > 0
       const over = s.status === 'over'
       // perpendicular to the direction of travel
       const px = -d.y
@@ -370,10 +388,33 @@ export default function Snake() {
         ctx.fill()
       }
       ctx.fillStyle = color(0)
-      ctx.beginPath()
-      ctx.arc(head.x, head.y, hr, 0, Math.PI * 2)
-      ctx.fill()
-      for (const side of [-1, 1]) {
+      if (hasPhoto) {
+        // the photo as the face: an upright portrait rectangle in a glowing frame
+        const hw = hr * 0.85
+        const hh = hr * 1.02
+        const corner = 4
+        ctx.save()
+        ctx.shadowColor = color(0)
+        ctx.shadowBlur = glow * 0.6
+        ctx.fillStyle = color(0)
+        ctx.beginPath()
+        ctx.roundRect(head.x - hw - 2, head.y - hh - 2, (hw + 2) * 2, (hh + 2) * 2, corner + 2)
+        ctx.fill()
+        ctx.restore()
+        ctx.save()
+        ctx.beginPath()
+        ctx.roundRect(head.x - hw, head.y - hh, hw * 2, hh * 2, corner)
+        ctx.clip()
+        if (over) ctx.filter = 'grayscale(1)'
+        ctx.imageSmoothingQuality = 'high'
+        ctx.drawImage(headImg, head.x - hw, head.y - hh, hw * 2, hh * 2)
+        ctx.restore()
+      } else {
+        ctx.beginPath()
+        ctx.arc(head.x, head.y, hr, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      if (!hasPhoto) for (const side of [-1, 1]) {
         const ex = head.x + d.x * hr * 0.3 + px * side * hr * 0.45
         const ey = head.y + d.y * hr * 0.3 + py * side * hr * 0.45
         // angry brow slanting down towards the middle
@@ -491,7 +532,7 @@ export default function Snake() {
         ? 'Paused. Press space to continue.'
         : status === 'over'
           ? `Game over! Final score: ${score}.`
-          : 'Eat the food, avoid the walls and your tail. Space pauses.'
+          : 'Eat the buns, avoid the walls and your tail. Space pauses.'
 
   const statusTag =
     status === 'running' ? (
