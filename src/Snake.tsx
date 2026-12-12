@@ -695,6 +695,14 @@ export default function Snake() {
           />
         </div>
 
+        <Space orientation="vertical" size={0} style={{ width: '100%', alignItems: 'center', textAlign: 'center' }}>
+          <Text strong style={{ fontFamily: ARCADE_FONT, letterSpacing: 2 }}>
+            Snake dwdm9
+          </Text>
+          <Text type="secondary">arrows to move</Text>
+          <Text type="secondary">space to pause</Text>
+        </Space>
+
         <div className="snake-panel">
           <div
             style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 52px)', gridTemplateRows: 'repeat(2, 52px)', gap: 6 }}
