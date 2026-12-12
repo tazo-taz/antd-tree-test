@@ -1,7 +1,12 @@
 import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
-import { Button, Card, Progress, Space, Tag, Typography } from 'antd'
+import { Button, Card, ConfigProvider, Progress, Space, Statistic, Tag, Typography, theme } from 'antd'
 
-const { Title, Paragraph, Text } = Typography
+const { Title, Text } = Typography
+
+// one colour per speed-bar step, green through yellow to red
+const SPEED_COLORS = Array.from({ length: 20 }, (_, i) => `hsl(${165 - i * 8.5}, 90%, 58%)`)
+
+const ARCADE_FONT = "'Courier New', ui-monospace, monospace"
 
 const SIZE = 20
 const CELL = 28
@@ -208,13 +213,23 @@ export default function Snake() {
       const t = s.status === 'running' ? Math.min((now - tickAt.current) / tickMsFor(s.score), 1) : 1
       const W = SIZE * CELL
 
-      // dark blue checkerboard
+      // deep arcade checkerboard with a faint neon grid
       for (let y = 0; y < SIZE; y++) {
         for (let x = 0; x < SIZE; x++) {
-          ctx.fillStyle = (x + y) % 2 === 0 ? '#1d3f7f' : '#1a3a75'
+          ctx.fillStyle = (x + y) % 2 === 0 ? '#120d33' : '#0f0b2b'
           ctx.fillRect(x * CELL, y * CELL, CELL, CELL)
         }
       }
+      ctx.strokeStyle = 'rgba(60, 240, 192, 0.07)'
+      ctx.lineWidth = 1
+      ctx.beginPath()
+      for (let i = 1; i < SIZE; i++) {
+        ctx.moveTo(i * CELL + 0.5, 0)
+        ctx.lineTo(i * CELL + 0.5, W)
+        ctx.moveTo(0, i * CELL + 0.5)
+        ctx.lineTo(W, i * CELL + 0.5)
+      }
+      ctx.stroke()
 
       // apple with a soft pulse, shine, stem and leaf
       if (s.food.x >= 0) {
@@ -403,22 +418,38 @@ export default function Snake() {
         }
       }
 
-      // overlay for ready / paused / game over
+      // arcade overlay for ready / paused / game over
       if (s.status !== 'running') {
-        const label = s.status === 'ready' ? 'Press an arrow key' : s.status === 'paused' ? 'Paused' : 'Game over'
-        ctx.fillStyle = s.status === 'ready' ? 'rgba(0, 0, 0, 0.12)' : 'rgba(0, 0, 0, 0.4)'
+        const label = s.status === 'ready' ? 'READY?' : s.status === 'paused' ? 'PAUSED' : 'GAME OVER'
+        const accent = s.status === 'over' ? '#ff4d6d' : s.status === 'paused' ? '#ffd400' : '#3cf0c0'
+        ctx.fillStyle = s.status === 'ready' ? 'rgba(7, 4, 26, 0.35)' : 'rgba(7, 4, 26, 0.65)'
         ctx.fillRect(0, 0, W, W)
-        ctx.font = `bold ${s.status === 'ready' ? 20 : 30}px system-ui, sans-serif`
+        // scanlines
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.18)'
+        for (let y = 0; y < W; y += 4) ctx.fillRect(0, y, W, 2)
         ctx.textAlign = 'center'
         ctx.textBaseline = 'middle'
-        ctx.lineWidth = 4
-        ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)'
-        ctx.strokeText(label, W / 2, W / 2)
+        ctx.font = `900 ${s.status === 'over' ? 52 : 46}px ${ARCADE_FONT}`
+        ctx.save()
+        ctx.shadowColor = accent
+        ctx.shadowBlur = 24
+        ctx.fillStyle = accent
+        ctx.fillText(label, W / 2, W / 2 - 20)
+        ctx.restore()
         ctx.fillStyle = '#fff'
-        ctx.fillText(label, W / 2, W / 2)
+        ctx.fillText(label, W / 2, W / 2 - 22)
+        // blinking hint
+        if (Math.floor(now / 550) % 2 === 0) {
+          ctx.font = `bold 16px ${ARCADE_FONT}`
+          ctx.fillStyle = '#e6e6ff'
+          const hint =
+            s.status === 'ready' ? 'PRESS AN ARROW KEY' : s.status === 'paused' ? 'PRESS SPACE' : 'PRESS NEW GAME'
+          ctx.fillText(hint, W / 2, W / 2 + 34)
+        }
         if (s.status === 'over') {
-          ctx.font = '16px system-ui, sans-serif'
-          ctx.fillText(`Score: ${s.score}`, W / 2, W / 2 + 30)
+          ctx.font = `bold 20px ${ARCADE_FONT}`
+          ctx.fillStyle = '#ffd400'
+          ctx.fillText(`SCORE ${s.score}`, W / 2, W / 2 + 70)
         }
       }
       raf = requestAnimationFrame(draw)
@@ -462,89 +493,179 @@ export default function Snake() {
           ? `Game over! Final score: ${score}.`
           : 'Eat the food, avoid the walls and your tail. Space pauses.'
 
+  const statusTag =
+    status === 'running' ? (
+      <Tag color="green">LIVE</Tag>
+    ) : status === 'paused' ? (
+      <Tag color="gold">PAUSED</Tag>
+    ) : status === 'over' ? (
+      <Tag color="red">GAME OVER</Tag>
+    ) : (
+      <Tag color="blue">READY</Tag>
+    )
+
+  const turn = (dir: Dir) => () => dispatch({ type: 'turn', dir })
+  const padButton = { width: 52, height: 52, fontSize: 20 }
+
   return (
-    <Card>
-      <Title level={3} style={{ marginTop: 0 }}>
-        Snake
-      </Title>
-      <Paragraph>{message}</Paragraph>
-      <div
+    <ConfigProvider theme={{ algorithm: theme.darkAlgorithm, token: { colorPrimary: '#13c2c2', fontFamily: ARCADE_FONT } }}>
+      <Card
+        variant="borderless"
         style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: 8,
-          maxWidth: SIZE * CELL + 8,
-          marginBottom: 8,
+          background: 'radial-gradient(circle at 50% 0%, #2a1a5e 0%, #120a2e 55%, #07041a 100%)',
+          boxShadow: '0 0 0 2px #3b2a7a, 0 12px 40px rgba(20, 0, 60, 0.5)',
+          borderRadius: 20,
         }}
+        styles={{ body: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 } }}
       >
-        <Space size="large" align="center" wrap>
-          <Text strong style={{ fontSize: 24, whiteSpace: 'nowrap' }} aria-live="polite">
-            Score: {score}
-          </Text>
-          <Text type="secondary" style={{ fontSize: 18, whiteSpace: 'nowrap' }}>
-            High score: {best}
-          </Text>
+        <div style={{ textAlign: 'center' }}>
+          <Title
+            level={1}
+            style={{
+              margin: 0,
+              fontFamily: ARCADE_FONT,
+              fontWeight: 900,
+              letterSpacing: 8,
+              textTransform: 'uppercase',
+              background: 'linear-gradient(90deg, #ff4d9d, #ffd400, #3cf0c0, #4d8cff)',
+              WebkitBackgroundClip: 'text',
+              backgroundClip: 'text',
+              color: 'transparent',
+              filter: 'drop-shadow(0 0 10px rgba(60, 240, 192, 0.45))',
+            }}
+          >
+            Snake
+          </Title>
           <Space size="small" align="center">
-            <Text type="secondary" style={{ whiteSpace: 'nowrap' }}>
-              Speed
-            </Text>
-            <Progress
-              percent={Math.round(speed * 100)}
-              strokeColor="#52c41a"
-              size={{ width: 160 }}
-              format={(p) => (p === 100 ? 'max' : `${p}%`)}
-              aria-label="Speed"
-            />
+            {statusTag}
+            <Text type="secondary">{message}</Text>
           </Space>
-          <Button size="small" disabled={best === 0} onClick={resetHighScore}>
-            Reset high score
-          </Button>
-        </Space>
-        <Tag>Length: {snake.length}</Tag>
-      </div>
-      <canvas
-        ref={canvasRef}
-        role="img"
-        aria-label={`Snake board, score ${score}`}
-        style={{
-          display: 'block',
-          width: '100%',
-          maxWidth: SIZE * CELL,
-          height: 'auto',
-          aspectRatio: '1',
-          boxSizing: 'content-box',
-          borderRadius: 12,
-          border: '4px solid #12295a',
-          boxShadow: '0 6px 20px rgba(0, 0, 0, 0.18)',
-          marginBottom: 16,
-        }}
-      />
-      <Space wrap>
-        <Button
-          type="primary"
-          disabled={status === 'over'}
-          onClick={() => dispatch({ type: 'toggle' })}
+        </div>
+
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+            gap: 12,
+            width: '100%',
+            maxWidth: SIZE * CELL + 8,
+          }}
         >
-          {status === 'running' ? 'Pause' : status === 'paused' ? 'Resume' : 'Start'}
-        </Button>
-        <Button onClick={reset}>New game</Button>
-        <Space.Compact>
-          <Button aria-label="Left" onClick={() => dispatch({ type: 'turn', dir: 'left' })}>
-            ←
-          </Button>
-          <Button aria-label="Up" onClick={() => dispatch({ type: 'turn', dir: 'up' })}>
-            ↑
-          </Button>
-          <Button aria-label="Down" onClick={() => dispatch({ type: 'turn', dir: 'down' })}>
-            ↓
-          </Button>
-          <Button aria-label="Right" onClick={() => dispatch({ type: 'turn', dir: 'right' })}>
-            →
-          </Button>
-        </Space.Compact>
-      </Space>
-    </Card>
+          {[
+            { title: 'SCORE', value: score, color: '#3cf0c0' },
+            { title: 'BEST', value: best, color: '#ffd400', prefix: '🏆' },
+            { title: 'LENGTH', value: snake.length, color: '#ff4d9d' },
+          ].map((s) => (
+            <div
+              key={s.title}
+              style={{
+                padding: '8px 12px',
+                borderRadius: 12,
+                background: 'rgba(255, 255, 255, 0.04)',
+                border: `1px solid ${s.color}55`,
+                boxShadow: `inset 0 0 12px ${s.color}22`,
+                textAlign: 'center',
+              }}
+            >
+              <Statistic
+                title={<span style={{ letterSpacing: 2, fontSize: 12 }}>{s.title}</span>}
+                value={s.value}
+                prefix={s.prefix}
+                styles={{ content: {
+                  color: s.color,
+                  fontFamily: ARCADE_FONT,
+                  fontWeight: 800,
+                  fontSize: 28,
+                  textShadow: `0 0 10px ${s.color}aa`,
+                } }}
+              />
+            </div>
+          ))}
+        </div>
+
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 12,
+            width: '100%',
+            maxWidth: SIZE * CELL + 8,
+          }}
+        >
+          <span style={{ fontSize: 18 }}>⚡</span>
+          <Text strong style={{ letterSpacing: 2, whiteSpace: 'nowrap' }}>
+            SPEED
+          </Text>
+          <Progress
+            percent={Math.round(speed * 100)}
+            strokeColor={SPEED_COLORS}
+            steps={20}
+            size={[10, 14]}
+            format={(p) => (p === 100 ? 'MAX' : `${p}%`)}
+            aria-label="Speed"
+            style={{ margin: 0 }}
+          />
+        </div>
+
+        <canvas
+          ref={canvasRef}
+          role="img"
+          aria-label={`Snake board, score ${score}`}
+          aria-live="polite"
+          style={{
+            display: 'block',
+            width: '100%',
+            maxWidth: SIZE * CELL,
+            height: 'auto',
+            aspectRatio: '1',
+            boxSizing: 'content-box',
+            borderRadius: 14,
+            border: '4px solid #3cf0c0',
+            boxShadow: '0 0 18px rgba(60, 240, 192, 0.55), 0 0 60px rgba(77, 140, 255, 0.25), inset 0 0 20px rgba(0,0,0,0.6)',
+          }}
+        />
+
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 32, flexWrap: 'wrap' }}>
+          <div
+            style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 52px)', gridTemplateRows: 'repeat(2, 52px)', gap: 6 }}
+          >
+            <span />
+            <Button aria-label="Up" style={padButton} onClick={turn('up')}>
+              ▲
+            </Button>
+            <span />
+            <Button aria-label="Left" style={padButton} onClick={turn('left')}>
+              ◀
+            </Button>
+            <Button aria-label="Down" style={padButton} onClick={turn('down')}>
+              ▼
+            </Button>
+            <Button aria-label="Right" style={padButton} onClick={turn('right')}>
+              ▶
+            </Button>
+          </div>
+          <Space orientation="vertical" size="middle">
+            <Button
+              type="primary"
+              size="large"
+              shape="round"
+              block
+              disabled={status === 'over'}
+              
+              onClick={() => dispatch({ type: 'toggle' })}
+              style={{ fontWeight: 800, letterSpacing: 2, boxShadow: '0 0 14px rgba(19, 194, 194, 0.6)' }}
+            >
+              {status === 'running' ? '❚❚ PAUSE' : status === 'paused' ? '▶ RESUME' : '▶ START'}
+            </Button>
+            <Button size="large" shape="round" block  onClick={reset} style={{ letterSpacing: 2 }}>
+              ↻ NEW GAME
+            </Button>
+            <Button size="small" type="text" block disabled={best === 0} onClick={resetHighScore}>
+              Reset high score
+            </Button>
+          </Space>
+        </div>
+      </Card>
+    </ConfigProvider>
   )
 }
