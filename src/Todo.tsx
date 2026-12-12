@@ -3,6 +3,7 @@ import {
   Button,
   Card,
   Checkbox,
+  ConfigProvider,
   Empty,
   Flex,
   Input,
@@ -61,99 +62,122 @@ export default function TodoPage() {
     filter === 'active' ? !t.done : filter === 'done' ? t.done : true,
   )
 
+  const [today] = useState(() =>
+    new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }),
+  )
+
   return (
-    <Card
-      style={{
-        borderRadius: 16,
-        boxShadow: '0 8px 30px rgba(22, 119, 255, 0.12)',
-        overflow: 'hidden',
-      }}
-      styles={{ body: { padding: 24 } }}
-    >
-      <Flex justify="space-between" align="center" style={{ marginBottom: 16 }}>
-        <div>
-          <Title level={3} style={{ margin: 0 }}>
-            My tasks
-          </Title>
-          <Text type="secondary">
-            {todos.length === 0
-              ? 'Nothing planned yet'
-              : left === 0
-                ? 'All done, nice work!'
-                : `${left} ${left === 1 ? 'task' : 'tasks'} left`}
-          </Text>
-        </div>
-        <Progress type="circle" percent={percent} size={56} />
-      </Flex>
-
-      <Flex gap={8} style={{ marginBottom: 16 }}>
-        <Input
-          size="large"
-          placeholder="What needs to be done?"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onPressEnter={add}
-          allowClear
-        />
-        <Button size="large" type="primary" onClick={add} disabled={!text.trim()}>
-          Add
-        </Button>
-      </Flex>
-
-      <Flex justify="space-between" align="center" wrap gap={8} style={{ marginBottom: 12 }}>
-        <Segmented<Filter>
-          value={filter}
-          onChange={setFilter}
-          options={[
-            { label: `All (${todos.length})`, value: 'all' },
-            { label: `Active (${left})`, value: 'active' },
-            { label: `Done (${doneCount})`, value: 'done' },
-          ]}
-        />
-        <Button type="text" danger onClick={clearDone} disabled={doneCount === 0}>
-          Clear completed
-        </Button>
-      </Flex>
-
-      {visible.length === 0 ? (
-        <Empty
-          image={Empty.PRESENTED_IMAGE_SIMPLE}
-          description={todos.length === 0 ? 'Add your first task above' : 'No tasks here'}
-          style={{ padding: '24px 0' }}
-        />
-      ) : (
-        <Flex vertical gap={8}>
-          {visible.map((todo) => (
-            <Flex
-              key={todo.id}
-              align="center"
-              gap={12}
-              style={{
-                padding: '10px 14px',
-                borderRadius: 10,
-                background: todo.done ? 'rgba(0, 0, 0, 0.02)' : 'rgba(22, 119, 255, 0.04)',
-                border: '1px solid rgba(5, 5, 5, 0.06)',
-                transition: 'background 0.2s',
-              }}
-            >
-              <Checkbox checked={todo.done} onChange={() => toggle(todo.id)} />
-              <Text
-                delete={todo.done}
-                type={todo.done ? 'secondary' : undefined}
-                editable={{ onChange: (value) => rename(todo.id, value), tooltip: 'Edit' }}
-                style={{ flex: 1, margin: 0, fontSize: 15 }}
-              >
-                {todo.text}
+    <ConfigProvider theme={{ token: { colorPrimary: '#6d5dfc', borderRadius: 10 } }}>
+      <Card className="todo-card" styles={{ body: { padding: 0 } }}>
+        <div className="todo-hero">
+          <Flex justify="space-between" align="center" gap={16}>
+            <div>
+              <Text className="todo-hero-date">{today}</Text>
+              <Title level={2} className="todo-hero-title">
+                My tasks
+              </Title>
+              <Text className="todo-hero-sub">
+                {todos.length === 0
+                  ? 'Nothing planned yet'
+                  : left === 0
+                    ? 'All done, nice work! 🎉'
+                    : `${left} ${left === 1 ? 'task' : 'tasks'} left`}
               </Text>
-              <Tooltip title="Delete">
-                <Button type="text" danger size="small" onClick={() => remove(todo.id)}>
-                  ✕
-                </Button>
-              </Tooltip>
+            </div>
+            <Progress
+              type="circle"
+              percent={percent}
+              size={72}
+              strokeColor="#ffffff"
+              railColor="rgba(255, 255, 255, 0.25)"
+              format={(p) => <span style={{ color: '#fff', fontWeight: 600 }}>{p}%</span>}
+            />
+          </Flex>
+
+          <Flex gap={8} className="todo-add">
+            <Input
+              size="large"
+              variant="borderless"
+              placeholder="What needs to be done?"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onPressEnter={add}
+            />
+            <Button
+              size="large"
+              type="primary"
+              shape="round"
+              onClick={add}
+              disabled={!text.trim()}
+            >
+              + Add
+            </Button>
+          </Flex>
+        </div>
+
+        <div style={{ padding: 24 }}>
+          <Flex justify="space-between" align="center" wrap gap={8} style={{ marginBottom: 16 }}>
+            <Segmented<Filter>
+              shape="round"
+              value={filter}
+              onChange={setFilter}
+              options={[
+                { label: `All · ${todos.length}`, value: 'all' },
+                { label: `Active · ${left}`, value: 'active' },
+                { label: `Done · ${doneCount}`, value: 'done' },
+              ]}
+            />
+            <Button type="text" danger onClick={clearDone} disabled={doneCount === 0}>
+              Clear completed
+            </Button>
+          </Flex>
+
+          {visible.length === 0 ? (
+            <Empty
+              image={Empty.PRESENTED_IMAGE_SIMPLE}
+              description={todos.length === 0 ? 'Add your first task above' : 'No tasks here'}
+              style={{ padding: '32px 0' }}
+            />
+          ) : (
+            <Flex vertical gap={10}>
+              {visible.map((todo) => (
+                <Flex
+                  key={todo.id}
+                  align="center"
+                  gap={14}
+                  className={`todo-item${todo.done ? ' todo-item-done' : ''}`}
+                >
+                  <Checkbox
+                    className="todo-check"
+                    checked={todo.done}
+                    onChange={() => toggle(todo.id)}
+                  />
+                  <Text
+                    delete={todo.done}
+                    type={todo.done ? 'secondary' : undefined}
+                    editable={{ onChange: (value) => rename(todo.id, value), tooltip: 'Edit' }}
+                    style={{ flex: 1, margin: 0, fontSize: 15 }}
+                  >
+                    {todo.text}
+                  </Text>
+                  <Tooltip title="Delete">
+                    <Button
+                      className="todo-delete"
+                      type="text"
+                      danger
+                      shape="circle"
+                      size="small"
+                      onClick={() => remove(todo.id)}
+                    >
+                      ✕
+                    </Button>
+                  </Tooltip>
+                </Flex>
+              ))}
             </Flex>
-          ))}
-        </Flex>
-      )}
-    </Card>
+          )}
+        </div>
+      </Card>
+    </ConfigProvider>
   )
 }
