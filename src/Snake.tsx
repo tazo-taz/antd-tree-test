@@ -352,8 +352,9 @@ export default function Snake() {
       // head: fangs, a flicking forked tongue and glowing slit eyes
       const head = pts[0]
       const d = STEP[s.dir]
-      // much bigger than the body so the face on it is easy to see
-      const hr = CELL * 0.95
+      // a little bigger than the body so the face on it is easy to see
+      const hr = CELL * 0.7
+      const hasPhoto = headImg.complete && headImg.naturalWidth > 0
       const over = s.status === 'over'
       // perpendicular to the direction of travel
       const px = -d.y
@@ -387,29 +388,33 @@ export default function Snake() {
         ctx.fill()
       }
       ctx.fillStyle = color(0)
-      ctx.beginPath()
-      ctx.arc(head.x, head.y, hr, 0, Math.PI * 2)
-      ctx.fill()
-      if (headImg.complete && headImg.naturalWidth > 0) {
-        // the photo as the face, inside a glowing ring in the head colour
-        ctx.save()
-        ctx.beginPath()
-        ctx.arc(head.x, head.y, hr - 1, 0, Math.PI * 2)
-        ctx.clip()
-        if (over) ctx.filter = 'grayscale(1)'
-        ctx.imageSmoothingQuality = 'high'
-        ctx.drawImage(headImg, head.x - hr, head.y - hr, hr * 2, hr * 2)
-        ctx.restore()
+      if (hasPhoto) {
+        // the photo as the face: an upright portrait rectangle in a glowing frame
+        const hw = hr * 0.85
+        const hh = hr * 1.02
+        const corner = 4
         ctx.save()
         ctx.shadowColor = color(0)
         ctx.shadowBlur = glow * 0.6
-        ctx.strokeStyle = color(0)
-        ctx.lineWidth = 2.5
+        ctx.fillStyle = color(0)
         ctx.beginPath()
-        ctx.arc(head.x, head.y, hr - 1, 0, Math.PI * 2)
-        ctx.stroke()
+        ctx.roundRect(head.x - hw - 2, head.y - hh - 2, (hw + 2) * 2, (hh + 2) * 2, corner + 2)
+        ctx.fill()
         ctx.restore()
-      } else for (const side of [-1, 1]) {
+        ctx.save()
+        ctx.beginPath()
+        ctx.roundRect(head.x - hw, head.y - hh, hw * 2, hh * 2, corner)
+        ctx.clip()
+        if (over) ctx.filter = 'grayscale(1)'
+        ctx.imageSmoothingQuality = 'high'
+        ctx.drawImage(headImg, head.x - hw, head.y - hh, hw * 2, hh * 2)
+        ctx.restore()
+      } else {
+        ctx.beginPath()
+        ctx.arc(head.x, head.y, hr, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      if (!hasPhoto) for (const side of [-1, 1]) {
         const ex = head.x + d.x * hr * 0.3 + px * side * hr * 0.45
         const ey = head.y + d.y * hr * 0.3 + py * side * hr * 0.45
         // angry brow slanting down towards the middle
