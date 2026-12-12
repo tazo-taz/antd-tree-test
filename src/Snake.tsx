@@ -598,7 +598,7 @@ export default function Snake() {
               filter: 'drop-shadow(0 0 10px rgba(60, 240, 192, 0.45))',
             }}
           >
-            Snake ilcy6
+            Snake 46fb2
           </Title>
           <Space size="small" align="center">
             {statusTag}
