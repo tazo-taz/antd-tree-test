@@ -561,7 +561,16 @@ export default function Snake() {
     )
 
   const turn = (dir: Dir) => () => dispatch({ type: 'turn', dir })
-  const padButton = { width: 52, height: 52, fontSize: 20 }
+  const padButton = {
+    width: 52,
+    height: 52,
+    fontSize: 20,
+    borderRadius: '50%',
+    background: 'radial-gradient(circle at 35% 30%, #ff7ab6, #d6246e 70%)',
+    border: '2px solid #5a0a2e',
+    boxShadow: '0 4px 0 #5a0a2e, 0 0 12px rgba(255, 77, 157, 0.5)',
+    color: '#fff',
+  }
 
   return (
     <ConfigProvider theme={{ algorithm: theme.darkAlgorithm, token: { colorPrimary: '#13c2c2', fontFamily: ARCADE_FONT } }}>
@@ -596,6 +605,9 @@ export default function Snake() {
             {statusTag}
             <Text type="secondary">{message}</Text>
           </Space>
+          <div className="snake-blink" style={{ visibility: status === 'running' ? 'hidden' : 'visible' }}>
+            {status === 'over' ? 'INSERT COIN · PRESS NEW GAME' : status === 'paused' ? 'PRESS SPACE TO CONTINUE' : 'PRESS START'}
+          </div>
         </div>
 
         <div
@@ -608,8 +620,8 @@ export default function Snake() {
           }}
         >
           {[
-            { title: 'SCORE', value: score, color: '#3cf0c0' },
-            { title: 'BEST', value: best, color: '#ffd400', prefix: '🏆' },
+            { title: '1UP', value: score, color: '#3cf0c0' },
+            { title: 'HI-SCORE', value: best, color: '#ffd400', prefix: '🏆' },
             { title: 'LENGTH', value: snake.length, color: '#ff4d9d' },
           ].map((s) => (
             <div
@@ -626,6 +638,7 @@ export default function Snake() {
               <Statistic
                 title={<span style={{ letterSpacing: 2, fontSize: 12 }}>{s.title}</span>}
                 value={s.value}
+                formatter={(v) => String(v).padStart(s.title === 'LENGTH' ? 3 : 6, '0')}
                 prefix={s.prefix}
                 styles={{ content: {
                   color: s.color,
@@ -663,25 +676,27 @@ export default function Snake() {
           />
         </div>
 
-        <canvas
-          ref={canvasRef}
-          role="img"
-          aria-label={`Snake board, score ${score}`}
-          aria-live="polite"
-          style={{
-            display: 'block',
-            width: '100%',
-            maxWidth: SIZE * CELL,
-            height: 'auto',
-            aspectRatio: '1',
-            boxSizing: 'content-box',
-            borderRadius: 14,
-            border: '4px solid #3cf0c0',
-            boxShadow: '0 0 18px rgba(60, 240, 192, 0.55), 0 0 60px rgba(77, 140, 255, 0.25), inset 0 0 20px rgba(0,0,0,0.6)',
-          }}
-        />
+        <div className="snake-screen" style={{ maxWidth: SIZE * CELL + 8 }}>
+          <canvas
+            ref={canvasRef}
+            role="img"
+            aria-label={`Snake board, score ${score}`}
+            aria-live="polite"
+            style={{
+              display: 'block',
+              width: '100%',
+              maxWidth: SIZE * CELL,
+              height: 'auto',
+              aspectRatio: '1',
+              boxSizing: 'content-box',
+              borderRadius: 14,
+              border: '4px solid #3cf0c0',
+              boxShadow: '0 0 18px rgba(60, 240, 192, 0.55), 0 0 60px rgba(77, 140, 255, 0.25), inset 0 0 20px rgba(0,0,0,0.6)',
+            }}
+          />
+        </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 32, flexWrap: 'wrap' }}>
+        <div className="snake-panel">
           <div
             style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 52px)', gridTemplateRows: 'repeat(2, 52px)', gap: 6 }}
           >
