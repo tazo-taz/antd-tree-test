@@ -260,9 +260,11 @@ export default function Snake() {
       const width = (i: number) => CELL * (0.94 - 0.28 * (n > 1 ? i / (n - 1) : 0))
       const color = (i: number) => {
         const k = n > 1 ? i / (n - 1) : 0
-        // blood red at the head, darkening towards the tail
-        return `hsl(${358 - k * 6}, 85%, ${38 - k * 16}%)`
+        // colourful rainbow skin: hue shifts each segment and slowly flows along the body
+        return `hsl(${(i * 28 + now / 15) % 360}, 90%, ${55 - k * 12}%)`
       }
+      // pulsing neon glow strength
+      const glow = CELL * (0.45 + 0.2 * Math.sin(now / 250))
       ctx.lineCap = 'round'
       ctx.lineJoin = 'round'
       // drop shadow under the whole body
@@ -274,7 +276,9 @@ export default function Snake() {
         ctx.lineTo(pts[i - 1].x + 2, pts[i - 1].y + 3)
         ctx.stroke()
       }
+      ctx.shadowBlur = glow
       for (let i = n - 1; i >= 0; i--) {
+        ctx.shadowColor = color(i)
         ctx.fillStyle = color(i)
         ctx.beginPath()
         ctx.arc(pts[i].x, pts[i].y, width(i) / 2, 0, Math.PI * 2)
@@ -287,6 +291,18 @@ export default function Snake() {
           ctx.lineTo(pts[i - 1].x, pts[i - 1].y)
           ctx.stroke()
         }
+      }
+      ctx.shadowBlur = 0
+      ctx.shadowColor = 'transparent'
+
+      // glossy highlight running along the body
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)'
+      for (let i = n - 1; i > 0; i--) {
+        ctx.lineWidth = width(i) * 0.25
+        ctx.beginPath()
+        ctx.moveTo(pts[i].x - 1, pts[i].y - width(i) * 0.2)
+        ctx.lineTo(pts[i - 1].x - 1, pts[i - 1].y - width(i - 1) * 0.2)
+        ctx.stroke()
       }
 
       // dark scale markings along the back
