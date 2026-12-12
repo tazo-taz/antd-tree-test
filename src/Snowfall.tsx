@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, MouseEvent } from 'react'
 
-const FLAKE_COUNT = 40
-// the cat photo is 40x40, but the clickable area around it is bigger so it is easy to hit
+const FLAKE_COUNT = 90
+// the cat photo is 40x40, but the clickable area around it is much bigger so it is easy to hit
 const FLAKE_SIZE = 40
-const HIT_SIZE = 72
+const HIT_SIZE = 110
+const CAT_FACES = ['🐱', '😺', '😸', '😹', '😻', '😼', '😽', '🙀', '😿', '😾']
 
-type Flake = { id: number; src: string; left: number; duration: number; delay: number; drift: number; spin: number }
+// every other flake is a cat face emoji, the rest are gallery photos
+type Flake = { id: number; src: string; face: string | null; left: number; duration: number; delay: number; drift: number; spin: number }
 
 type Bubble = { id: number; x: number; y: number }
 
@@ -14,6 +16,7 @@ const makeFlakes = (images: string[]): Flake[] =>
   Array.from({ length: FLAKE_COUNT }, (_, id) => ({
     id,
     src: images[id % images.length],
+    face: id % 2 === 1 || images.length === 0 ? CAT_FACES[Math.floor(Math.random() * CAT_FACES.length)] : null,
     left: Math.random() * 100,
     duration: 8 + Math.random() * 8,
     // negative delay so the screen is already full of cats on first render
@@ -91,7 +94,11 @@ export default function Snowfall({ images }: { images: string[] }) {
             } as CSSProperties
           }
         >
-          <img src={f.src} alt="" width={FLAKE_SIZE} height={FLAKE_SIZE} draggable={false} />
+          {f.face ? (
+            <span className="cat-face">{f.face}</span>
+          ) : (
+            <img src={f.src} alt="" width={FLAKE_SIZE} height={FLAKE_SIZE} draggable={false} />
+          )}
         </span>
       ))}
       {bubbles.map((b) => (
