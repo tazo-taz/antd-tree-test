@@ -161,3 +161,97 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* Cats page: cute cats falling like snow */
+.snowfall {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+.falling-cat {
+  position: absolute;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  pointer-events: auto;
+  user-select: none;
+  animation-name: cat-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.falling-cat img {
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 30%;
+  border: 2px solid #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s;
+}
+
+.falling-cat .cat-face {
+  font-size: 40px;
+  line-height: 1;
+  transition: transform 0.15s;
+}
+
+.falling-cat:hover img,
+.falling-cat:hover .cat-face {
+  transform: scale(1.25);
+}
+
+@keyframes cat-fall {
+  0% {
+    transform: translate(0, -120px) rotate(0deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--drift), calc(100vh - 20px)) rotate(var(--spin));
+    opacity: 0;
+  }
+}
+
+.meow-bubble {
+  position: fixed;
+  transform: translate(-50%, -100%);
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #fff;
+  color: #d4380d;
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+  white-space: nowrap;
+  animation: meow-pop 1s ease-out forwards;
+}
+
+@keyframes meow-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -60%) scale(0.6);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -110%) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -220%) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .falling-cat {
+    animation-duration: 40s !important;
+  }
+}
